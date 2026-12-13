@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1e3150">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>HTA Escape: Перемена Rush</title>
-<meta name="claude:search" content="Оффлайн-аркада для телефона и браузера: ученик в зелёно-оранжевой худи бежит по карте первого этажа школы, собирает звёзды и забытые вещи и успевает в класс за 90 секунд. Три учителя патрулируют коридоры, зоны тишины помогают спрятаться, а преграды «Домашка» открывают задачки на таблицу умножения со шпаргалкой. Мультяшная графика на Canvas, джойстик и свайпы, рекорды. Похоже на Pac-Man и стелс-игры про побег.">
+<title>HTA Escape: Recess Rush</title>
+<meta name="claude:search" content="Offline arcade game for phone and browser: a student in a green and orange hoodie runs across the ground floor of a school, collects stars and forgotten items and must reach class within 90 seconds. Three teachers patrol the halls, quiet zones let you hide, and homework barriers pop up times-table quizzes with a cheat sheet. Cartoon Canvas graphics, joystick and swipes, high scores. Similar to Pac-Man and stealth escape games.">
 <!--
-  HTA Escape: Перемена Rush
-  Оффлайн-игра в одном файле: HTML + CSS + JS (Canvas 2D, Web Audio API).
-  Никаких внешних файлов, шрифтов и серверов. Просто открой index.html в браузере.
+  HTA Escape: Recess Rush
+  Offline game in a single file: HTML + CSS + JS (Canvas 2D, Web Audio API).
+  No external files, fonts or servers. Just open the HTML file in a browser.
 
-  Структура кода (поиск по «=====»):
-   1. CSS — экраны, HUD, окно «Домашка», экран итогов
-   2. JS: утилиты и хранилище (localStorage)
-   3. JS: звук (Web Audio)
-   4. JS: карта 1-го этажа (ASCII-сетка) и объекты уровня
-   5. JS: рисование персонажей и предметов
-   6. JS: пред-рендер карты
-   7. JS: логика игры (игрок, учителя, домашка, укрытия)
-   8. JS: отрисовка кадра, HUD, мини-карта
-   9. JS: управление (клавиатура, джойстик, свайпы)
-  10. JS: экраны (меню, герои, рекорды, брифинг, итоги)
+  Code layout (search for "====="):
+   1. CSS: screens, HUD, Homework popup, results screen
+   2. JS: utilities and storage (localStorage)
+   3. JS: sound (Web Audio)
+   4. JS: ground floor map (ASCII grid) and level objects
+   5. JS: drawing characters and items
+   6. JS: map pre-render
+   7. JS: game logic (player, teachers, homework, hiding)
+   8. JS: frame rendering, HUD, minimap
+   9. JS: controls (keyboard, joystick, swipes)
+  10. JS: screens (menu, heroes, records, briefing, results)
 -->
 <style>
 /* ===== 1. CSS ===== */
@@ -36,7 +36,7 @@
 html,body{height:100%;overflow:hidden;font-family:var(--font);color:#fff;touch-action:none;overscroll-behavior:none}
 body{display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 25% 15%,#2f5a8a 0,#15263f 55%,#0b1424 100%)}
-/* Игровая рамка 9:16: на телефоне на весь экран, на компьютере — по центру */
+/* 9:16 game frame: full screen on phones, centred on desktop */
 #app{position:relative;overflow:hidden;background:#cfdbe6;container-type:size;
   width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9))}
 @supports (height:100dvh){#app{width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9))}}
@@ -46,7 +46,7 @@ canvas{display:block}
 .hidden{display:none!important}
 button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 
-/* --- Объёмные «игровые» кнопки --- */
+/* --- Chunky game buttons --- */
 .btn{font-weight:900;font-size:6cqw;line-height:1;color:#fff;border-radius:4cqw;padding:3.6cqw 5cqw;
   background:linear-gradient(#ffd96a,#f7a21b);letter-spacing:.03em;
   box-shadow:0 1.4cqw 0 #c46a0a,0 2.4cqw 3cqw rgba(0,0,0,.3),inset 0 .5cqw 0 rgba(255,255,255,.65);
@@ -60,11 +60,11 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .icon-btn{width:12cqw;height:12cqw;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
 .icon-btn svg{width:7cqw;height:7cqw}
 
-/* --- Экраны --- */
+/* --- Screens --- */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;z-index:10}
 .screen.on{display:flex}
 
-/* Главное меню */
+/* Main menu */
 #scrMenu canvas{position:absolute;inset:0;width:100%;height:100%}
 .menu-ui{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:6cqw 6cqw 4cqw}
 .crest{display:flex;align-items:center;gap:2.5cqw;color:#1b3256;font-weight:900;font-size:4.6cqw;line-height:1.05}
@@ -85,7 +85,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .menu-best{position:absolute;top:4cqw;right:4cqw;z-index:2;background:rgba(30,49,80,.85);border-radius:3cqw;padding:1.6cqw 3cqw;font-weight:900;font-size:3.6cqw;display:flex;gap:1.5cqw;align-items:center}
 .menu-best svg{width:4.4cqw;height:4.4cqw}
 
-/* Панели (герои, рекорды, правила) */
+/* Panels (heroes, records, rules) */
 .panel-screen{background:linear-gradient(#24406a,#142540);padding:6cqw 5cqw;overflow-y:auto}
 .panel-title{font-size:8cqw;font-weight:900;color:#ffc93c;-webkit-text-stroke:.6cqw #6b3a05;paint-order:stroke fill;text-shadow:0 .8cqw 0 #6b3a05;margin:2cqw 0 4cqw;text-align:center}
 .card{background:#fff;color:#1d2b3a;border-radius:4cqw;box-shadow:0 1.4cqw 0 rgba(0,0,0,.25);width:100%}
@@ -106,7 +106,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .help h3:first-child{margin-top:0}
 .help b{color:#c9600c}
 
-/* Брифинг (карта уровня) */
+/* Briefing (level map) */
 #scrBrief{background:#e8eef3}
 .brief-head{width:100%;background:linear-gradient(#2a4570,#1b2f4f);padding:3.4cqw 4cqw;display:flex;align-items:center;justify-content:space-between;border-bottom:1.2cqw solid #e9a62a}
 .brief-head .t1{font-size:4.4cqw;font-weight:900}.brief-head .t2{font-size:3.2cqw;opacity:.8;font-weight:800}
@@ -155,7 +155,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 #dashBtn svg{width:7cqw;height:7cqw}
 #dashBtn.cd{filter:grayscale(.8) brightness(.8)}
 
-/* --- Окно «Домашка!» --- */
+/* --- Homework popup --- */
 #quiz{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;padding-bottom:9cqw;background:rgba(12,22,38,.35)}
 #quiz.on{display:flex}
 .nb-wrap{position:relative;animation:pop .25s cubic-bezier(.3,1.6,.6,1)}
@@ -194,12 +194,12 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 #cheatNote .hl{background:#ffe27a;border-radius:1cqw;padding:0 1cqw;font-weight:900;color:#000}
 #cheatNote .cap{font-size:3.2cqw;color:#a3761a;line-height:1.2;margin-bottom:1cqw}
 
-/* --- Пауза --- */
+/* --- Pause --- */
 .overlay{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;background:rgba(12,22,38,.75)}
 .overlay.on{display:flex}
 .overlay h2{font-size:12cqw;font-weight:900;color:#ffc93c;-webkit-text-stroke:.8cqw #6b3a05;paint-order:stroke fill}
 
-/* --- Итоги --- */
+/* --- Results --- */
 #scrResult{background:radial-gradient(circle at 50% 30%,#35557f,#16263f 70%)}
 #fxCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .res-ui{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:5cqw 6cqw 4cqw}
@@ -230,7 +230,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 <div id="app">
   <canvas id="game"></canvas>
 
-  <!-- ===== HUD (игровой экран) ===== -->
+  <!-- ===== HUD (game screen) ===== -->
   <div id="hud" class="hidden">
     <div class="hud-tl">
       <div class="pill timer" id="hTimer"><span class="ic" data-ic="clock"></span><span id="hTime">01:30</span></div>
@@ -243,132 +243,132 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
       <div class="items" id="hItems"></div>
     </div>
     <div class="hud-tr">
-      <button id="btnPause" aria-label="Пауза"><span class="ic" data-ic="pause"></span></button>
+      <button id="btnPause" aria-label="Pause"><span class="ic" data-ic="pause"></span></button>
       <canvas id="mini"></canvas>
     </div>
-    <button id="dashBtn" class="hidden" aria-label="Рывок"><span class="ic" data-ic="bolt"></span>РЫВОК</button>
-    <div id="hint">Найди 5 вещей и успей в класс!</div>
+    <button id="dashBtn" class="hidden" aria-label="Dash"><span class="ic" data-ic="bolt"></span>DASH</button>
+    <div id="hint">Find 5 items and get to class!</div>
   </div>
 
-  <!-- ===== Экран 1: Главное меню ===== -->
+  <!-- ===== Screen 1: Main menu ===== -->
   <div id="scrMenu" class="screen">
     <canvas id="menuCv"></canvas>
     <div class="menu-best" id="menuBest"><span class="ic" data-ic="trophy"></span><span id="menuBestVal">0</span></div>
     <div class="menu-ui">
       <img class="school-logo" alt="High Tech Academy" src="data:image/jpeg;base64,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">
       <div class="logo"><div class="l1">HTA</div><div class="l2">ESCAPE</div></div>
-      <div class="ribbon">ПЕРЕМЕНА RUSH</div>
-      <div class="tagline">УСПЕЙ ДО ЗВОНКА!</div>
+      <div class="ribbon">RECESS RUSH</div>
+      <div class="tagline">BEAT THE BELL!</div>
       <div class="menu-buttons">
-        <button class="btn big" id="btnPlay"><span class="ic" data-ic="play"></span>ИГРАТЬ</button>
+        <button class="btn big" id="btnPlay"><span class="ic" data-ic="play"></span>PLAY</button>
         <div class="menu-row">
-          <button class="btn" id="btnHero">ВЫБОР ГЕРОЯ <span class="ic" data-ic="user"></span></button>
-          <button class="btn" id="btnRecords">РЕКОРДЫ <span class="ic" data-ic="trophy"></span></button>
+          <button class="btn" id="btnHero">CHOOSE HERO <span class="ic" data-ic="user"></span></button>
+          <button class="btn" id="btnRecords">HIGH SCORES <span class="ic" data-ic="trophy"></span></button>
         </div>
       </div>
       <div class="menu-foot">
-        <button class="icon-btn" id="btnSound" aria-label="Звук"><span class="ic" data-ic="soundOn"></span></button>
-        <span>ДЛЯ ДРУЗЕЙ ДАВИДА • ВЕРСИЯ 1.0 • HTML5</span>
-        <button class="icon-btn" id="btnHelp" aria-label="Правила"><span class="ic" data-ic="help"></span></button>
+        <button class="icon-btn" id="btnSound" aria-label="Sound"><span class="ic" data-ic="soundOn"></span></button>
+        <span>FOR DAVID'S FRIENDS • VERSION 1.0 • HTML5</span>
+        <button class="icon-btn" id="btnHelp" aria-label="Rules"><span class="ic" data-ic="help"></span></button>
       </div>
     </div>
   </div>
 
-  <!-- Выбор героя -->
+  <!-- Choose hero -->
   <div id="scrHero" class="screen panel-screen">
-    <div class="panel-title">ВЫБОР ГЕРОЯ</div>
+    <div class="panel-title">CHOOSE HERO</div>
     <div class="heroes" id="heroList"></div>
-    <div class="panel-foot"><button class="btn green" id="heroDone">ГОТОВО</button></div>
+    <div class="panel-foot"><button class="btn green" id="heroDone">DONE</button></div>
   </div>
 
-  <!-- Рекорды -->
+  <!-- High scores -->
   <div id="scrRecords" class="screen panel-screen">
-    <div class="panel-title">ТАБЛИЦА РЕКОРДОВ</div>
+    <div class="panel-title">HIGH SCORES</div>
     <div class="card" id="recBox"></div>
     <div class="panel-foot">
-      <button class="btn navy" id="recReset">СБРОСИТЬ</button>
-      <button class="btn green" id="recBack">НАЗАД</button>
+      <button class="btn navy" id="recReset">RESET</button>
+      <button class="btn green" id="recBack">BACK</button>
     </div>
   </div>
 
-  <!-- Правила -->
+  <!-- Rules -->
   <div id="scrHelp" class="screen panel-screen">
-    <div class="panel-title">КАК ИГРАТЬ</div>
+    <div class="panel-title">HOW TO PLAY</div>
     <div class="card help">
-      <h3>Цель</h3>
-      У тебя <b>90 секунд</b> до звонка. Найди 5 забытых вещей — <b>очки</b> (бассейн), <b>кроссовки</b> (баскетбольный зал), <b>планшет</b> (Fablab), <b>макарошки</b> (Атриум), <b>микрофон</b> (сцена Театра) — и добеги до флага <b>«Твой класс»</b> справа внизу. Собирай звёзды — это очки.
-      <h3>Бассейн</h3>
-      Можно плавать! В воде ты в <b>2 раза медленнее</b>, зато учителя за тобой в воду не полезут.
-      <h3>Управление</h3>
-      Телефон: веди пальцем — появится джойстик. Быстрый свайп или кнопка — <b>рывок</b>.<br>
-      Компьютер: стрелки или WASD, пробел — рывок, P — пауза, 1–4 — ответы.
-      <h3>Учителя</h3>
-      <b>Mr. Murphy</b> — быстрый на прямых коридорах, но тормозит на поворотах. Сворачивай!<br>
-      <b>Mrs. Anna</b> — ходит по Атриуму и подбрасывает новую «Домашку».<br>
-      <b>Mrs. Aigerim</b> — очень внимательная, следит за классами внизу.<br>
-      Поймали — минус сердечко. Всего 3 жизни.
-      <h3>Зоны тишины</h3>
-      Зайди в зелёную зону и <b>замри на 4–5 секунд</b> — станешь невидимкой на 8 секунд.
-      <h3>Домашка</h3>
-      Врезался в стопку тетрадей — реши пример. <b>Сам</b> — преграда исчезнет, получишь скорость и щит. Со <b>шпаргалкой</b> — просто исчезнет. Ошибка — учителя тебя заметят и побегут быстрее.
+      <h3>Goal</h3>
+      You have <b>90 seconds</b> before the bell. Find 5 forgotten items: <b>goggles</b> (pool), <b>sneakers</b> (basketball hall), <b>tablet</b> (Fablab), <b>pasta</b> (Atrium) and <b>microphone</b> (theater stage). Then run to the <b>"Your class"</b> flag in the bottom right. Collect stars for points.
+      <h3>Pool</h3>
+      You can swim! In the water you are <b>2 times slower</b>, but teachers won't follow you in.
+      <h3>Controls</h3>
+      Phone: drag your finger and a joystick appears. A quick swipe or the button makes you <b>dash</b>.<br>
+      Computer: arrows or WASD, Space to dash, P to pause, 1–4 to answer.
+      <h3>Teachers</h3>
+      <b>Mr. Murphy</b> is fast in straight halls but slow on corners. Keep turning!<br>
+      <b>Mrs. Anna</b> patrols the Atrium and drops new homework.<br>
+      <b>Mrs. Aigerim</b> sees far and watches the classrooms below.<br>
+      Get caught and you lose a heart. You have 3 lives.
+      <h3>Quiet zones</h3>
+      Step into a green zone and <b>stand still for 4–5 seconds</b> to turn invisible for 8 seconds.
+      <h3>Homework</h3>
+      Bump into a pile of notebooks and you get a math problem. Solve it <b>on your own</b> and the barrier disappears, plus you get speed and a shield. With the <b>cheat sheet</b> it just disappears. A wrong answer makes the teachers spot you and run faster.
     </div>
-    <div class="panel-foot"><button class="btn green" id="helpBack">ПОНЯТНО</button></div>
+    <div class="panel-foot"><button class="btn green" id="helpBack">GOT IT</button></div>
   </div>
 
-  <!-- Брифинг: карта 1-го этажа перед забегом -->
+  <!-- Briefing: ground floor map before the run -->
   <div id="scrBrief" class="screen">
     <div class="brief-head">
-      <div><div class="t1">КАРТА ШКОЛЫ</div><div class="t2">1-Й ЭТАЖ</div></div>
+      <div><div class="t1">SCHOOL MAP</div><div class="t2">GROUND FLOOR</div></div>
       <div class="mid">HTA ESCAPE</div>
-      <div class="rec">РЕКОРД: <span id="briefBest">0</span><span class="ic" data-ic="star"></span></div>
+      <div class="rec">BEST: <span id="briefBest">0</span><span class="ic" data-ic="star"></span></div>
     </div>
     <canvas id="briefCv"></canvas>
-    <div class="brief-mission">Миссия: найди <b>очки</b>, <b>кроссовки</b>, <b>планшет</b>, <b>макарошки</b> и <b>микрофон</b>, а потом беги к флагу <b>«Твой класс»</b>. Не попадайся учителям!</div>
-    <div class="brief-strip">ПОБЕГ ИЗ ШКОЛЫ • 90 СЕКУНД ДО ЗВОНКА</div>
-    <div class="brief-foot"><button class="btn orange big" id="btnStart" style="font-size:7.6cqw;white-space:nowrap">НАЧАТЬ ЗАБЕГ <span class="ic" data-ic="arrow"></span></button></div>
+    <div class="brief-mission">Mission: find the <b>goggles</b>, <b>sneakers</b>, <b>tablet</b>, <b>pasta</b> and <b>microphone</b>, then run to the <b>"Your class"</b> flag. Don't get caught by the teachers!</div>
+    <div class="brief-strip">SCHOOL ESCAPE • 90 SECONDS TO THE BELL</div>
+    <div class="brief-foot"><button class="btn orange big" id="btnStart" style="font-size:7.6cqw;white-space:nowrap">START RUN <span class="ic" data-ic="arrow"></span></button></div>
   </div>
 
-  <!-- ===== Экран 3: Домашка ===== -->
+  <!-- ===== Screen 3: Homework ===== -->
   <div id="quiz">
-    <button class="btn" id="cheatBtn">ШПАРГАЛКА <span class="ic" data-ic="note"></span></button>
+    <button class="btn" id="cheatBtn">CHEAT SHEET <span class="ic" data-ic="note"></span></button>
     <div id="cheatNote" class="hidden"></div>
     <div class="nb-wrap">
       <div class="nb">
         <div class="spiral" id="spiral"></div>
         <div class="q-head">
-          <div class="q-title">ДОМАШКА!</div>
-          <div class="q-sub">МАТЕМАТИКА</div>
-          <div class="q-timer" id="qTimer"><span class="ic" data-ic="clock"></span><span id="qTime">08 СЕК</span></div>
+          <div class="q-title">HOMEWORK!</div>
+          <div class="q-sub">MATH</div>
+          <div class="q-timer" id="qTimer"><span class="ic" data-ic="clock"></span><span id="qTime">08 SEC</span></div>
         </div>
         <div class="q-expr" id="qExpr">7 × 8 = ?</div>
         <div class="answers" id="qAns"></div>
-        <div class="q-note" id="qNote"><span class="bonus">Реши сам: +СКОРОСТЬ и ЩИТ!</span><br><span class="warn">Подсмотришь — без бонуса!</span></div>
+        <div class="q-note" id="qNote"><span class="bonus">Solve it yourself: +SPEED &amp; SHIELD!</span><br><span class="warn">Peek and you get no bonus!</span></div>
       </div>
     </div>
   </div>
 
-  <!-- Пауза -->
+  <!-- Pause -->
   <div id="pause" class="overlay">
-    <h2>ПАУЗА</h2>
-    <button class="btn green big" id="btnResume">ДАЛЬШЕ</button>
-    <button class="btn navy" id="btnRestart">ЗАНОВО</button>
-    <button class="btn navy" id="btnQuit">В МЕНЮ</button>
+    <h2>PAUSED</h2>
+    <button class="btn green big" id="btnResume">RESUME</button>
+    <button class="btn navy" id="btnRestart">RESTART</button>
+    <button class="btn navy" id="btnQuit">MENU</button>
   </div>
 
-  <!-- ===== Экран 4: Победа / поражение ===== -->
+  <!-- ===== Screen 4: Win / lose ===== -->
   <div id="scrResult" class="screen">
     <canvas id="fxCv"></canvas>
     <div class="res-ui">
-      <div class="res-banner" id="resBanner">ЗВОНОК ПРОЗВЕНЕЛ!</div>
-      <div class="res-h1" id="resH1">ТЫ УСПЕЛ В КЛАСС!</div>
-      <div class="res-h2" id="resH2">ПОБЕДА!</div>
+      <div class="res-banner" id="resBanner">THE BELL RANG!</div>
+      <div class="res-h1" id="resH1">YOU MADE IT TO CLASS!</div>
+      <div class="res-h2" id="resH2">VICTORY!</div>
       <canvas id="resHero"></canvas>
-      <div class="card res-card"><h4>ИТОГИ ЗАБЕГА</h4><div id="resRows"></div></div>
+      <div class="card res-card"><h4>RUN SUMMARY</h4><div id="resRows"></div></div>
       <div class="res-btns">
-        <button class="btn orange" id="btnAgain"><span class="ic" data-ic="replay"></span>ИГРАТЬ СНОВА</button>
+        <button class="btn orange" id="btnAgain"><span class="ic" data-ic="replay"></span>PLAY AGAIN</button>
         <div class="row">
-          <button class="btn green" id="btnRec2">РЕКОРДЫ <span class="ic" data-ic="trophy"></span></button>
-          <button class="btn navy" id="btnMenu2">В МЕНЮ</button>
+          <button class="btn green" id="btnRec2">SCORES <span class="ic" data-ic="trophy"></span></button>
+          <button class="btn navy" id="btnMenu2">MENU</button>
         </div>
       </div>
     </div>
@@ -381,7 +381,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 (() => {
 'use strict';
 
-/* ===== 2. Утилиты и хранилище ===== */
+/* ===== 2. Utilities and storage ===== */
 const $ = id => document.getElementById(id);
 const FONT = '"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -392,14 +392,14 @@ const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s
 function shuffle(a, r = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function mulberry32(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-// localStorage может быть недоступен (приватный режим, встроенные окна) — тогда храним в памяти
+// localStorage may be unavailable (private mode, embedded views): fall back to memory
 const store = {
   mem: {},
-  get(k, d) { try { const v = localStorage.getItem('htaEscape.' + k); return v == null ? (k in this.mem ? this.mem[k] : d) : JSON.parse(v); } catch (e) { return k in this.mem ? this.mem[k] : d; } },
-  set(k, v) { this.mem[k] = v; try { localStorage.setItem('htaEscape.' + k, JSON.stringify(v)); } catch (e) {} }
+  get(k, d) { try { const v = localStorage.getItem('htaEscapeEN.' + k); return v == null ? (k in this.mem ? this.mem[k] : d) : JSON.parse(v); } catch (e) { return k in this.mem ? this.mem[k] : d; } },
+  set(k, v) { this.mem[k] = v; try { localStorage.setItem('htaEscapeEN.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
-// Иконки (встроенные SVG, без внешних файлов)
+// Icons (inline SVG, no external files)
 const ICONS = {
   clock: '<svg viewBox="0 0 24 24"><rect x="9.5" y="1" width="5" height="3" rx="1" fill="#cfd8e3"/><circle cx="12" cy="13.5" r="9" fill="#fff" stroke="#cfd8e3" stroke-width="2"/><path d="M12 4.5a9 9 0 0 1 9 9h-9z" fill="#ffc93c"/><path d="M12 13.5V8M12 13.5l3.5 2" stroke="#1e3150" stroke-width="2" stroke-linecap="round"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.4 7 .9-5.1 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7L1.9 9.1l7-.9z" fill="#ffc93c" stroke="#c98a0b" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9.5l3-.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg>',
@@ -421,7 +421,7 @@ const ICONS = {
 function fillIcons(root = document) { root.querySelectorAll('.ic[data-ic]').forEach(el => { el.innerHTML = ICONS[el.dataset.ic] || ''; el.style.display = 'inline-flex'; }); }
 const heartSVG = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.3A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 3.1C20.5 15.7 12 21 12 21z" fill="${on ? '#e63946' : '#4c5763'}" stroke="${on ? '#8d1b24' : '#2c343c'}" stroke-width="1.5"/><ellipse cx="8" cy="9.6" rx="2" ry="1.3" fill="#fff" opacity="${on ? .6 : .15}"/></svg>`;
 
-// Небольшие помощники для Canvas
+// Small Canvas helpers
 function rr(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
 function ell(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
@@ -431,7 +431,7 @@ function label(g, text, x, y, size, fill = '#fff', stroke = '#1d2b3a') {
   g.lineJoin = 'round'; g.lineWidth = size * 0.3; g.strokeStyle = stroke; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
 }
 
-/* ===== 3. Звук (Web Audio API, всё синтезируется на лету) ===== */
+/* ===== 3. Sound (Web Audio API, everything synthesized on the fly) ===== */
 const Snd = {
   ctx: null, master: null, noiseBuf: null, on: store.get('sound', true),
   init() {
@@ -475,7 +475,7 @@ const Snd = {
   page() { this.noise(0.25, { v: 0.15, f: 3500, to: 1500, q: 0.7 }); },
   go() { this.tone(523, 0.12, { type: 'square', v: 0.08 }); this.tone(784, 0.25, { type: 'square', v: 0.08, delay: 0.12 }); },
   count() { this.tone(440, 0.12, { type: 'square', v: 0.07 }); },
-  // Школьный электрический звонок: быстрые удары молоточка с металлическими обертонами
+  // Electric school bell: fast hammer strikes with metallic overtones
   bell(dur = 1.8) {
     if (!this.ok()) return;
     const n = Math.floor(dur / 0.06);
@@ -488,18 +488,18 @@ const Snd = {
   }
 };
 
-/* ===== 4. Карта 1-го этажа HTA =====
-   Сетка 28×46 клеток по 32 px. Легенда:
-   #  стена              ' ' улица (вне здания)   g  стеклянные двери входа
-   .  коридор            a  Атриум                 s  бортик бассейна   w  вода (плыть в 2 раза медленнее)
-   b  баскетбольный зал  f  Fablab                 t  зал театра        k  сцена (можно ходить)
-   S  кресла театра      c  класс                  D  парты             T  круглые столы
-   G  зелёные скамьи     L  лабораторные столы
+/* ===== 4. HTA ground floor map =====
+   Grid of 28×46 cells, 32 px each. Legend:
+   #  wall               ' ' outside the building  g  glass entrance doors
+   .  hallway            a  Atrium                 s  pool deck         w  water (swim 2× slower)
+   b  basketball hall    f  Fablab                 t  theater floor     k  stage (walkable)
+   S  theater seats      c  classroom              D  desks             T  round tables
+   G  green benches      L  lab benches
 */
 const T = 32;
 const MAP_STR = [
-  '############################', // 0  верхняя стена
-  '#ssssssssss#....#bbbbbbbbbb#', // 1  Бассейн | коридор | Баскетбол
+  '############################', // 0  top wall
+  '#ssssssssss#....#bbbbbbbbbb#', // 1  Pool | hallway | Basketball
   '#ssssssssss#....#bbbbbbbbbb#',
   '#sswwwwwwss#....#bbbbbbbbbb#',
   '#sswwwwwwss#....#bbbbbbbbbb#',
@@ -508,28 +508,28 @@ const MAP_STR = [
   '#sswwwwwwss#....#bbbbbbbbbb#',
   '#sswwwwwwss#....#bbbbbbbbbb#',
   '#sswwwwwwss#....#bbbbbbbbbb#',
-  '#sswwwwwwss......bbbbbbbbbb#', // 10 двери в бассейн и зал
+  '#sswwwwwwss......bbbbbbbbbb#', // 10 doors to pool and hall
   '#sswwwwwwss......bbbbbbbbbb#',
   '#sswwwwwwss#....#bbbbbbbbbb#',
   '#ssssssssss#....#bbbbbbbbbb#',
   '#ssssssssss#....#bbbbbbbbbb#',
   '############....############', // 15
-  '    #aaaaaa#....#ffffffffff#', // 16 Атриум | коридор | Fablab
+  '    #aaaaaa#....#ffffffffff#', // 16 Atrium | hallway | Fablab
   '    #aaaaaa#....#ffffffffff#',
   '    #aTaaTa#....#fLLLffLLLf#',
   '    #aaaaaaa....#ffffffffff#',
   '    #aaaaaaa....#ffffffffff#', // 20
-  '    #aTaaTaa.....ffffffffff#', // 21 дверь в Fablab
+  '    #aTaaTaa.....ffffffffff#', // 21 Fablab door
   '    #aaaaaaa.....fLLLffLLLf#',
   '    #aaaaGaa....#ffffffffff#',
   '    #aTaaGaa....#fLLLffLLLf#',
   '    #aaaaGaa....#ffffffffff#', // 25
   '    #aTaaaaa....############',
-  '    #aaaaaaa...............g', // 27 коридор ко Второму входу
+  '    #aaaaaaa...............g', // 27 hallway to the Second Entrance
   '    #aaaaaaa...............g',
   '    #aTaaTaa...............g',
   '########...#....#####...####', // 30
-  '#kktttt#...#....#cccccccccc#', // 31 Театр (сцена слева) | проход | коридор | Классы
+  '#kktttt#...#....#cccccccccc#', // 31 Theater (stage on the left) | passage | hallway | Classes
   '#kkStSt#...#....#cDDcDDcccc#',
   '#kkStSt....#.....cccccccccc#',
   '#kkStSt....#.....cccccccccc#',
@@ -537,50 +537,50 @@ const MAP_STR = [
   '#kkStSt#...#....#cccccccccc#',
   '#kktttt#...#....#cccccccccc#',
   '########...#....#cDDcDDcDDc#',
-  '#cccccc#...#....#cccccccccc#', // 39 Классы слева
+  '#cccccc#...#....#cccccccccc#', // 39 Classes on the left
   '#cDDcDc#...#....#cccccccccc#', // 40
   '#cccccc....#....#cDDcDDcDDc#',
   '#cDDcDc.........#cccccccccc#',
   '#cccccc#........#cccccccccc#',
   '#cccccc#...#....#cccccccccc#',
-  '############gggg############'  // 45 Главный вход
+  '############gggg############'  // 45 Main Entrance
 ];
 const COLS = 28, ROWS = MAP_STR.length, W = COLS * T, H = ROWS * T;
 const grid = MAP_STR.map(r => r.split(''));
-const SOLID = new Set(['#', ' ', 'S', 'D', 'T', 'G', 'L', 'g']);      // для игрока
-const TSOLID = new Set([...SOLID, 'w']);                                 // учителя не плавают
+const SOLID = new Set(['#', ' ', 'S', 'D', 'T', 'G', 'L', 'g']);      // for the player
+const TSOLID = new Set([...SOLID, 'w']);                                 // teachers don't swim
 const SIGHT_BLOCK = new Set(['#', ' ', 'g']);
 const tileAt = (c, r) => (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? ' ' : grid[r][c];
 const walk = (c, r) => !TSOLID.has(tileAt(c, r));
 const solidAt = (x, y) => SOLID.has(tileAt(Math.floor(x / T), Math.floor(y / T)));
 const tSolidAt = (x, y) => TSOLID.has(tileAt(Math.floor(x / T), Math.floor(y / T)));
-const tc = (c, r) => ({ x: (c + 0.5) * T, y: (r + 0.5) * T }); // центр клетки
+const tc = (c, r) => ({ x: (c + 0.5) * T, y: (r + 0.5) * T }); // cell centre
 
-// Зоны тишины (в клетках)
+// Quiet zones (in cells)
 const QUIET = [
-  { c: 12, r: 1, w: 4, h: 3 },  // верх коридора у Budokan
-  { c: 12, r: 17, w: 2, h: 3 }, // центральный коридор
-  { c: 8, r: 31, w: 3, h: 3 },  // проход у Театра
-  { c: 24, r: 32, w: 3, h: 3 }  // в классах справа
+  { c: 12, r: 1, w: 4, h: 3 },  // top of the hallway by Budokan
+  { c: 12, r: 17, w: 2, h: 3 }, // central hallway
+  { c: 8, r: 31, w: 3, h: 3 },  // passage by the Theater
+  { c: 24, r: 32, w: 3, h: 3 }  // in the classrooms on the right
 ].map(q => ({ ...q, x: q.c * T, y: q.r * T, pw: q.w * T, ph: q.h * T }));
 
-// Постоянные преграды «Домашка» (в клетках)
+// Permanent Homework barriers (in cells)
 const HW_DEFS = [
-  { c: 12, r: 37, w: 4, h: 1 }, // главный коридор (можно обойти через проход у Театра)
-  { c: 19, r: 27, w: 1, h: 3 }, // коридор ко Второму входу
-  { c: 12, r: 13, w: 4, h: 1 }, // проход к Budokan (бассейн и зал)
-  { c: 16, r: 21, w: 1, h: 2 }  // дверь в Fablab
+  { c: 12, r: 37, w: 4, h: 1 }, // main hallway (can be bypassed via the Theater passage)
+  { c: 19, r: 27, w: 1, h: 3 }, // hallway to the Second Entrance
+  { c: 12, r: 13, w: 4, h: 1 }, // way to Budokan (pool and hall)
+  { c: 16, r: 21, w: 1, h: 2 }  // Fablab door
 ];
 
-// Забытые вещи — без них дверь класса не откроется
+// Forgotten items: the classroom door won't open without them
 const ITEM_DEFS = [
-  { key: 'goggles', name: 'ОЧКИ ДЛЯ ПЛАВАНИЯ', short: 'очки', c: 2, r: 13 },
-  { key: 'shoes', name: 'КРОССОВКИ', short: 'кроссовки', c: 25, r: 2 },
-  { key: 'tablet', name: 'ПЛАНШЕТ', short: 'планшет', c: 25, r: 20 },
-  { key: 'pasta', name: 'МАКАРОШКИ', short: 'макарошки', c: 7, r: 27 },   // Атриум
-  { key: 'mic', name: 'МИКРОФОН', short: 'микрофон', c: 1, r: 34 }        // сцена Театра
+  { key: 'goggles', name: 'SWIM GOGGLES', short: 'goggles', c: 2, r: 13 },
+  { key: 'shoes', name: 'SNEAKERS', short: 'sneakers', c: 25, r: 2 },
+  { key: 'tablet', name: 'TABLET', short: 'tablet', c: 25, r: 20 },
+  { key: 'pasta', name: 'PASTA', short: 'pasta', c: 7, r: 27 },   // Atrium
+  { key: 'mic', name: 'MICROPHONE', short: 'microphone', c: 1, r: 34 }        // Theater stage
 ];
-// Бонусы со спрайт-листа: энергетик (скорость), щит, часы с крыльями (+10 c)
+// Power-ups from the sprite sheet: energy drink (speed), shield, winged clock (+10 s)
 const PU_DEFS = [
   { type: 'energy', c: 8, r: 24 }, { type: 'energy', c: 3, r: 37 },
   { type: 'shield', c: 20, r: 1 }, { type: 'shield', c: 9, r: 40 },
@@ -591,22 +591,22 @@ const FINISH = tc(25, 43);
 const TOTAL_STARS = 50;
 const GAME_TIME = 90;
 
-// Внешность персонажей
+// Character looks
 const LOOKS = {
-  david: { skin: '#f4cda6', hair: '#ecc65a', style: 'spiky', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2b3f66', shoes: '#5b4636', bag: '#8a5a2b' },   // блондин
-  daniel: { skin: '#f6d4b8', hair: '#c8502a', style: 'curly', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#33405c', shoes: '#e9e9e9', bag: '#3d6fb0' }, // рыжий
-  kenes: { skin: '#dcaa7e', hair: '#1c1612', style: 'short', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#3c4f7a', shoes: '#f37d1e', bag: '#6b4a2f' },  // тёмные волосы
+  david: { skin: '#f4cda6', hair: '#ecc65a', style: 'spiky', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2b3f66', shoes: '#5b4636', bag: '#8a5a2b' },   // blond
+  daniel: { skin: '#f6d4b8', hair: '#c8502a', style: 'curly', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#33405c', shoes: '#e9e9e9', bag: '#3d6fb0' }, // red hair
+  kenes: { skin: '#dcaa7e', hair: '#1c1612', style: 'short', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#3c4f7a', shoes: '#f37d1e', bag: '#6b4a2f' },  // dark hair
   murphy: { skin: '#c68b5b', hair: '#141414', style: 'short', top: '#2b2f36', inner: '#f08a24', blazer: true, legs: '#232a35', shoes: '#6b4a2f', glasses: true, prop: 'tablet' },
   anna: { skin: '#f6d3b8', hair: '#a9794e', style: 'ponytail', top: '#e8dcc3', inner: '#ffffff', blazer: true, legs: '#5577a8', shoes: '#6b4a2f', glasses: true, prop: 'flask' },
   aigerim: { skin: '#e3b48c', hair: '#1f1410', style: 'bun', top: '#1f6f78', inner: '#ffffff', blazer: true, skirt: true, legs: '#1f6f78', shoes: '#111111', glasses: true, prop: 'clipboard' }
 };
 const HEROES = {
-  david: { name: 'Давид', desc: 'Блондин • быстрый и весёлый' },
-  daniel: { name: 'Даниэль', desc: 'Рыжий • мастер рывков' },
-  kenes: { name: 'Кенес', desc: 'Тёмные волосы • король таблицы умножения' }
+  david: { name: 'David', desc: 'Blond • fast and cheerful' },
+  daniel: { name: 'Daniel', desc: 'Redhead • dash master' },
+  kenes: { name: 'Kenes', desc: 'Dark hair • times-table king' }
 };
 
-// Учителя: маршруты патруля (клетки), скорости, зрение
+// Teachers: patrol routes (cells), speeds, vision
 const TEACHER_DEFS = [
   { id: 'murphy', name: 'Mr. Murphy', color: '#f08a24', start: [14, 6], wi: 0,
     patrol: [[14, 2], [14, 28], [25, 28], [14, 28], [14, 40], [14, 28]],
@@ -619,8 +619,8 @@ const TEACHER_DEFS = [
     vPatrol: 80, vChase: 165, range: 280, cone: 1.25 }
 ];
 
-/* ===== 5. Рисование персонажей и предметов ===== */
-// Персонаж рисуется вокруг точки (0,0) = ступни. Рост ~44 единицы. face: 1 вправо, -1 влево.
+/* ===== 5. Drawing characters and items ===== */
+// A character is drawn around (0,0) = feet. Height ~44 units. face: 1 right, -1 left.
 function drawPerson(g, L, o = {}) {
   const t = o.t || 0, mv = !!o.moving, pose = o.pose || 'run';
   const ph = t * 15, sw = mv ? Math.sin(ph) : 0;
@@ -632,14 +632,14 @@ function drawPerson(g, L, o = {}) {
   g.translate(0, -bob);
   g.lineWidth = 1.2; g.strokeStyle = '#22303d'; g.lineJoin = 'round'; g.lineCap = 'round';
 
-  // волосы сзади
+  // hair at the back
   if (L.style === 'long') { g.fillStyle = L.hair; rr(g, -9.5, -37, 12, 19, 5); g.fill(); g.stroke(); }
   if (L.style === 'ponytail') { g.save(); g.translate(-7, -35); g.rotate(-0.6 + (mv ? Math.sin(ph) * 0.3 : 0)); g.fillStyle = L.hair; ell(g, -2, 6, 3.4, 8); g.fill(); g.stroke(); g.restore(); }
-  // рюкзак
+  // backpack
   if (L.bag) { g.fillStyle = L.bag; rr(g, -12.5, -26, 6.5, 13, 2.5); g.fill(); g.stroke(); }
-  // дальняя рука
+  // far arm
   arm(g, L, -6, -23, pose === 'cheer' ? 2.25 : (mv ? -sw * 0.9 : 0.12), true);
-  // ноги
+  // legs
   const st = mv ? sw * 3 : 0, l1 = mv ? Math.max(0, sw) * 2.5 : 0, l2 = mv ? Math.max(0, -sw) * 2.5 : 0;
   if (L.skirt) {
     g.fillStyle = L.skin; rr(g, -4.5 + st, -10 - l1, 3.4, 9.5, 1.5); g.fill(); g.stroke(); rr(g, 1.2 - st, -10 - l2, 3.4, 9.5, 1.5); g.fill(); g.stroke();
@@ -649,9 +649,9 @@ function drawPerson(g, L, o = {}) {
     g.fillStyle = L.legs; rr(g, -5.6 + st, -12 - l1, 4.7, 11, 2); g.fill(); g.stroke(); rr(g, 1 - st, -12 - l2, 4.7, 11, 2); g.fill(); g.stroke();
     g.fillStyle = L.shoes; ell(g, -2.4 + st, -1.2 - l1, 3.8, 2.3); g.fill(); g.stroke(); ell(g, 4 - st, -1.2 - l2, 3.8, 2.3); g.fill(); g.stroke();
   }
-  // туловище
+  // body
   g.fillStyle = L.top; rr(g, -8, -25.5, 16, 14.5, 5); g.fill(); g.stroke();
-  if (L.stripe) { // фирменная полоса HTA: оранжевый шеврон с белым кантом
+  if (L.stripe) { // HTA stripe: orange chevron with white trim
     g.save(); rr(g, -8, -25.5, 16, 14.5, 5); g.clip();
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-9, -22.5); g.lineTo(0, -18); g.lineTo(9, -22.5); g.lineTo(9, -19.5); g.lineTo(0, -15); g.lineTo(-9, -19.5); g.fill();
     g.fillStyle = L.accent; g.beginPath(); g.moveTo(-9, -21.5); g.lineTo(0, -17); g.lineTo(9, -21.5); g.lineTo(9, -19.3); g.lineTo(0, -14.8); g.lineTo(-9, -19.3); g.fill();
@@ -662,13 +662,13 @@ function drawPerson(g, L, o = {}) {
     g.fillStyle = L.inner; g.beginPath(); g.moveTo(-3.5, -25.5); g.lineTo(4.5, -25.5); g.lineTo(0.5, -16); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(-3.5, -25.5); g.lineTo(0.5, -16); g.lineTo(4.5, -25.5); g.stroke();
   }
-  // ближняя рука и предмет
+  // near arm and held item
   const fa = pose === 'cheer' ? -2.25 : (mv ? sw * 0.9 : -0.12);
   arm(g, L, pose === 'cheer' ? 6 : 5, -23, fa, false);
   if (L.prop && pose !== 'cheer') drawProp(g, L.prop, 5 - Math.sin(fa) * 11, -23 + Math.cos(fa) * 11);
-  // голова
+  // head
   g.fillStyle = L.skin; circ(g, 1, -32, 8.2); g.fill(); g.stroke();
-  // волосы
+  // hair
   g.fillStyle = L.hair;
   g.beginPath(); g.arc(1, -32.6, 8.9, Math.PI * 0.92, Math.PI * 2.06); g.quadraticCurveTo(3, -36.5, -6.5, -30); g.closePath(); g.fill(); g.stroke();
   ell(g, -4, -31.5, 4.4, 6.8); g.fill();
@@ -681,7 +681,7 @@ function drawPerson(g, L, o = {}) {
   } else if (L.style === 'long') {
     g.beginPath(); g.moveTo(8, -37); g.quadraticCurveTo(11, -32, 9.3, -28.5); g.lineTo(7.5, -32); g.closePath(); g.fill();
   }
-  // лицо
+  // face
   g.fillStyle = '#1b1b1b'; circ(g, 3.6, -32, 1.15); g.fill(); circ(g, 7.2, -32, 1.05); g.fill();
   if (L.glasses) { g.strokeStyle = '#1b1b1b'; g.lineWidth = 0.9; circ(g, 3.6, -32, 2.4); g.stroke(); circ(g, 7.3, -32, 2.1); g.stroke(); g.beginPath(); g.moveTo(-2, -32.5); g.lineTo(1.3, -32.3); g.stroke(); }
   g.fillStyle = 'rgba(240,110,110,.35)'; circ(g, 2.5, -28.8, 1.6); g.fill();
@@ -708,7 +708,7 @@ function shade(hex, amt) {
   return '#' + ((1 << 24) + (f(r) << 16) + (f(gg) << 8) + f(b)).toString(16).slice(1);
 }
 
-// Предметы
+// Items
 function drawStar(g, x, y, s, t) {
   const spin = Math.cos(t * 3);
   g.save(); g.translate(x, y); g.scale(Math.max(0.25, Math.abs(spin)) * s, s);
@@ -731,12 +731,12 @@ function drawItem(g, key, x, y, s = 1) {
     g.fillStyle = '#3a4350'; rr(g, -9, -12, 18, 24, 3); g.fill(); g.stroke();
     const gr = g.createLinearGradient(-7, -10, 7, 10); gr.addColorStop(0, '#9fe1ff'); gr.addColorStop(1, '#3d8be0'); g.fillStyle = gr; g.fillRect(-7, -9.5, 14, 18);
     g.fillStyle = '#fff'; g.font = `900 6px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HTA', 0, 0);
-  } else if (key === 'pasta') { // тарелка макарошек с соусом
+  } else if (key === 'pasta') { // plate of pasta with sauce
     g.fillStyle = '#ffffff'; ell(g, 0, 3, 14, 7); g.fill(); g.stroke(); g.fillStyle = '#e9eef3'; ell(g, 0, 3, 10, 4.6); g.fill();
     g.strokeStyle = '#f2c14e'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-5 + i * 2, 0, 4, Math.PI * (0.9 + i * 0.1), Math.PI * (1.9 + i * 0.1)); g.stroke(); }
     g.fillStyle = '#d93a2b'; ell(g, 0, -1, 5, 2.6); g.fill(); g.fillStyle = '#3fae49'; circ(g, 2, -2.5, 1.5); g.fill();
     g.strokeStyle = '#9aa7b3'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, -10); g.lineTo(3, -1); g.stroke();
-  } else if (key === 'mic') { // микрофон
+  } else if (key === 'mic') { // microphone
     g.fillStyle = '#2b2f36'; g.save(); g.rotate(0.35); rr(g, -2.6, -2, 5.2, 16, 2); g.fill(); g.stroke(); g.restore();
     g.fillStyle = '#c9d1d9'; circ(g, -3, -6, 6.5); g.fill(); g.stroke();
     g.strokeStyle = '#7d8893'; g.lineWidth = 0.8; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-9, -6 + k * 2.4); g.lineTo(3, -6 + k * 2.4); g.stroke(); g.beginPath(); g.moveTo(-3 + k * 2.4, -12); g.lineTo(-3 + k * 2.4, 0); g.stroke(); }
@@ -755,7 +755,7 @@ function drawItem(g, key, x, y, s = 1) {
   }
   g.restore();
 }
-// Стопка «Домашки»: тетради, учебники, папка
+// Homework pile: notebooks, textbooks, binder
 function drawBooks(g, x, y, s = 1, seed = 0) {
   const cols = ['#e2574c', '#3d7cc9', '#f2b134', '#47a36b', '#8a5fd0'];
   g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 1; g.strokeStyle = '#1d2b3a';
@@ -771,35 +771,35 @@ function drawBooks(g, x, y, s = 1, seed = 0) {
   g.restore();
 }
 
-/* ===== 6. Пред-рендер карты (рисуется один раз в отдельный canvas) ===== */
-const MS = 2; // масштаб пред-рендера для чёткости
+/* ===== 6. Map pre-render (drawn once into an offscreen canvas) ===== */
+const MS = 2; // pre-render scale for sharpness
 let mapCv = null;
 function baseFloor(ch) { return ({ T: 'a', G: 'a', D: 'c', L: 'f', S: 't' })[ch] || ch; }
 function renderMap() {
   mapCv = document.createElement('canvas'); mapCv.width = W * MS; mapCv.height = H * MS;
   const g = mapCv.getContext('2d'); g.scale(MS, MS);
-  // улица
+  // outside
   g.fillStyle = '#d5e0ea'; g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
   for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   for (let y = 0; y <= H; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  // полы
+  // floors
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) floorTile(g, baseFloor(grid[r][c]), c * T, r * T, c, r);
   drawPool(g); drawCourt(g); drawAtrium(g); drawFablabDecor(g); drawTheater(g);
-  // мебель
+  // furniture
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) furniture(g, grid[r][c], c * T, r * T, c, r);
-  // зоны тишины
+  // quiet zones
   QUIET.forEach(q => {
     g.fillStyle = 'rgba(120,205,120,.22)'; rr(g, q.x + 3, q.y + 3, q.pw - 6, q.ph - 6, 9); g.fill();
     g.setLineDash([6, 4]); g.strokeStyle = '#43a047'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
     g.fillStyle = '#2e7d32'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `900 9px ${FONT}`; g.fillText('ЗОНА', q.x + q.pw / 2, q.y + q.ph / 2 - 6); g.fillText('ТИШИНЫ', q.x + q.pw / 2, q.y + q.ph / 2 + 5);
+    g.font = `900 9px ${FONT}`; g.fillText('QUIET', q.x + q.pw / 2, q.y + q.ph / 2 - 6); g.fillText('ZONE', q.x + q.pw / 2, q.y + q.ph / 2 + 5);
   });
   walls(g);
-  // таблички и подписи
-  plaque(g, 'СПОРТКЛУБ BUDOKAN', 14 * T, 0.5 * T, 13);
-  plaque(g, 'ВТОРОЙ ВХОД  >', 23.5 * T, 26.5 * T, 11);
-  plaque(g, 'ГЛАВНЫЙ ВХОД', 6 * T, 45.5 * T, 11);
+  // signs and labels
+  plaque(g, 'BUDOKAN SPORTS CLUB', 14 * T, 0.5 * T, 13);
+  plaque(g, 'SECOND ENTRANCE  >', 23.5 * T, 26.5 * T, 11);
+  plaque(g, 'MAIN ENTRANCE', 6 * T, 45.5 * T, 11);
   label(g, 'SWIMMING POOL', 6 * T, 1.7 * T, 15);
   label(g, 'BASKETBALL', 22 * T, 7.6 * T, 18); label(g, 'HALL', 22 * T, 8.5 * T, 18);
   label(g, 'ATRIUM', 8.5 * T, 20 * T, 18);
@@ -807,9 +807,9 @@ function renderMap() {
   label(g, 'THEATER', 4.6 * T, 31.5 * T, 14);
   label(g, 'CLASSES', 4 * T, 41.5 * T, 15);
   label(g, 'CLASSES', 21.5 * T, 36.6 * T, 20);
-  // стартовая стрелка на полу
+  // start arrow on the floor
   g.save(); g.translate(14 * T, 44.3 * T); g.fillStyle = 'rgba(63,174,73,.55)'; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, -4); g.lineTo(4, -4); g.lineTo(4, 10); g.lineTo(-4, 10); g.lineTo(-4, -4); g.lineTo(-11, -4); g.closePath(); g.fill(); g.restore();
-  label(g, 'СТАРТ', 14 * T, 42.6 * T, 10, '#e8ffe0', '#1f6a2a');
+  label(g, 'START', 14 * T, 42.6 * T, 10, '#e8ffe0', '#1f6a2a');
 }
 function floorTile(g, f, x, y, c, r) {
   switch (f) {
@@ -853,7 +853,7 @@ function drawCourt(g) {
 }
 function drawAtrium(g) {
   g.fillStyle = 'rgba(160,215,240,.8)'; for (let r = 17; r < 29; r += 3) g.fillRect(4 * T + 10, r * T, 6, 2 * T);
-  // треугольные навесы (фирменный элемент Атриума)
+  // triangular canopies (the Atrium's signature feature)
   const tri = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([px, py]) => g.lineTo(px * T, py * T)); g.closePath(); g.fill(); g.strokeStyle = 'rgba(120,100,70,.35)'; g.lineWidth = 1.5; g.stroke(); };
   tri([[5.2, 16.2], [7.6, 16.4], [5.6, 18.6]], 'rgba(140,200,70,.55)');
   tri([[5.2, 16.2], [5.6, 18.6], [5.1, 17.9]], 'rgba(240,200,60,.55)');
@@ -866,39 +866,39 @@ function drawFablabDecor(g) {
   g.fillStyle = '#56d4a0'; g.fillRect(24 * T + 10, 16 * T + 6, 2.2 * T, 8);
   g.fillStyle = '#9aa7b3'; g.fillRect(17 * T + 6, 16 * T + 4, 30, 18); g.fillStyle = '#c0392b'; g.fillRect(17 * T + 9, 16 * T + 8, 24, 6);
 }
-// Театр повёрнут на 90° против часовой: сцена у левой стены, зрители смотрят влево
+// Theater rotated 90° counter-clockwise: stage by the left wall, audience faces left
 function drawTheater(g) {
   const x = T, y = 31 * T, h = 7 * T, sw = 2 * T;
   const gr = g.createLinearGradient(x, 0, x + sw, 0); gr.addColorStop(0, '#c58d58'); gr.addColorStop(1, '#a8743f'); g.fillStyle = gr; g.fillRect(x, y, sw, h);
   g.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 1; k < 6; k++) g.fillRect(x + k * 11, y, 1, h);
   g.fillStyle = 'rgba(255,240,180,.35)'; [1.5, 3.5, 5.5].forEach(i => { ell(g, x + T + 6, y + i * T, 12, 22); g.fill(); });
-  g.fillStyle = '#a3172a'; for (let i = 0; i < 14; i++) g.fillRect(x, y + i * 16, 11 + (i % 2) * 4, 14);       // задник
-  g.fillStyle = '#7d0f1f'; g.fillRect(x, y, sw - 4, 14); g.fillRect(x, y + h - 14, sw - 4, 14);               // боковые кулисы
-  g.fillStyle = '#5a3a1e'; g.fillRect(x + sw - 3, y, 3, h);                                                    // край сцены
-  g.fillStyle = '#2b2b2b'; g.fillRect(x + sw - 4, y + 2, 14, 10); g.fillRect(x + sw - 4, y + h - 12, 14, 10); // колонки
+  g.fillStyle = '#a3172a'; for (let i = 0; i < 14; i++) g.fillRect(x, y + i * 16, 11 + (i % 2) * 4, 14);       // backdrop
+  g.fillStyle = '#7d0f1f'; g.fillRect(x, y, sw - 4, 14); g.fillRect(x, y + h - 14, sw - 4, 14);               // side curtains
+  g.fillStyle = '#5a3a1e'; g.fillRect(x + sw - 3, y, 3, h);                                                    // stage edge
+  g.fillStyle = '#2b2b2b'; g.fillRect(x + sw - 4, y + 2, 14, 10); g.fillRect(x + sw - 4, y + h - 12, 14, 10); // speakers
 }
 function furniture(g, ch, x, y, c, r) {
   g.lineWidth = 1.2; g.strokeStyle = '#1d2b3a';
   switch (ch) {
-    case 'T': // круглый стол со стульями
+    case 'T': // round table with chairs
       g.fillStyle = '#ffffff'; [[0, -12], [0, 12], [-12, 0], [12, 0]].forEach(([dx, dy]) => { rr(g, x + 16 + dx - 4, y + 16 + dy - 4, 8, 8, 2); g.fill(); g.stroke(); });
       g.fillStyle = '#fafafa'; circ(g, x + 16, y + 16, 9.5); g.fill(); g.stroke(); break;
-    case 'G': { // зелёная скамья-волна
+    case 'G': { // green wavy bench
       const up = tileAt(c, r - 1) === 'G', dn = tileAt(c, r + 1) === 'G';
       g.fillStyle = '#7cc243'; rr(g, x + 9, y + (up ? -4 : 3), 14, T + (up ? 4 : -3) + (dn ? 4 : -3), 6); g.fill(); g.stroke();
       g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 12, y + (up ? 0 : 6), 3, T - (up ? 0 : 6) - (dn ? 0 : 6)); break; }
-    case 'D': // парта + стул
+    case 'D': // desk + chair
       g.fillStyle = '#5b7db1'; rr(g, x + 9, y + 21, 14, 9, 2); g.fill(); g.stroke();
       g.fillStyle = '#d9a05b'; rr(g, x + 3, y + 5, T - 6, 14, 2); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.fillRect(x + 8, y + 8, 9, 6); break;
-    case 'L': // лабораторный стол с оборудованием
+    case 'L': // lab bench with equipment
       g.fillStyle = '#b6c0ca'; rr(g, x + 1, y + 5, T - 2, 22, 3); g.fill(); g.stroke();
       g.fillStyle = '#d7dee5'; g.fillRect(x + 3, y + 7, T - 6, 6);
       if ((c + r) % 3 === 0) { g.fillStyle = '#2d3640'; rr(g, x + 8, y + 9, 16, 15, 2); g.fill(); g.fillStyle = '#5ad1ff'; g.fillRect(x + 11, y + 12, 10, 3); }
       else if ((c + r) % 3 === 1) { g.fillStyle = '#e9ecef'; g.fillRect(x + 7, y + 11, 18, 11); g.fillStyle = '#3d8be0'; g.fillRect(x + 9, y + 12, 14, 7); }
       else { g.fillStyle = '#c0392b'; rr(g, x + 6, y + 10, 20, 13, 2); g.fill(); g.fillStyle = '#ffd5cf'; g.fillRect(x + 9, y + 13, 14, 3); }
       break;
-    case 'S': // ряд кресел театра (смотрят влево, на сцену)
+    case 'S': // row of theater seats (facing left, towards the stage)
       for (let i = 0; i < 2; i++) { g.fillStyle = '#b3242f'; rr(g, x + 6, y + 2 + i * 15, 19, 13, 3); g.fill(); g.stroke(); g.fillStyle = '#d64553'; g.fillRect(x + 17, y + 4 + i * 15, 6, 9); }
       break;
   }
@@ -912,8 +912,8 @@ function walls(g) {
     if (below !== '#' && below !== ' ') { g.fillStyle = '#4d5a67'; g.fillRect(x, y + T - 9, T, 9); }
     if (above !== '#') { g.fillStyle = '#b2c0cc'; g.fillRect(x, y, T, 3); }
   }
-  g.fillStyle = '#bfe6f7'; for (let c = 2; c < 10; c++) g.fillRect(c * T + 3, 6, T - 6, 12); // окна бассейна
-  g.fillStyle = '#2f6b3a'; g.fillRect(17 * T + 8, 30 * T + 8, 3.6 * T, 14); g.fillRect(1 * T + 8, 38 * T + 8, 5 * T, 14); // доски в классах
+  g.fillStyle = '#bfe6f7'; for (let c = 2; c < 10; c++) g.fillRect(c * T + 3, 6, T - 6, 12); // pool windows
+  g.fillStyle = '#2f6b3a'; g.fillRect(17 * T + 8, 30 * T + 8, 3.6 * T, 14); g.fillRect(1 * T + 8, 38 * T + 8, 5 * T, 14); // classroom boards
   g.strokeStyle = '#9a6a3a'; g.lineWidth = 2; g.strokeRect(17 * T + 8, 30 * T + 8, 3.6 * T, 14); g.strokeRect(1 * T + 8, 38 * T + 8, 5 * T, 14);
 }
 function plaque(g, text, x, y, size) {
@@ -922,8 +922,8 @@ function plaque(g, text, x, y, size) {
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y + 1);
 }
 
-/* ===== 7. Логика игры ===== */
-let G = null;                 // состояние текущего забега
+/* ===== 7. Game logic ===== */
+let G = null;                 // state of the current run
 let screen = 'menu';
 let heroKey = store.get('hero', 'david'); if (!HEROES[heroKey]) heroKey = 'david';
 
@@ -934,7 +934,7 @@ function makeTeacher(d) {
 }
 function newGame() {
   const rng = mulberry32(2026);
-  // звёзды: детерминированная раскладка, чтобы рекорды были честными
+  // stars: fixed layout so high scores are fair
   const banned = new Set();
   HW_DEFS.forEach(h => { for (let r = h.r - 1; r <= h.r + h.h; r++) for (let c = h.c - 1; c <= h.c + h.w; c++) banned.add(c + ',' + r); });
   [...ITEM_DEFS, ...PU_DEFS, { c: 25, r: 43 }].forEach(o => banned.add(o.c + ',' + o.r));
@@ -968,7 +968,7 @@ function newGame() {
   G.teachers.forEach(t => pathToTile(t, ...t.def.patrol[t.wi]));
 }
 
-// --- Поиск пути (BFS по сетке, 8 направлений без срезания углов) ---
+// --- Pathfinding (grid BFS, 8 directions, no corner cutting) ---
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function bfs(sc, sr, gc, gr) {
   if (!walk(gc, gr)) { let found = false; for (let d = 1; d < 4 && !found; d++) for (const [dc, dr] of DIRS) if (walk(gc + dc * d, gr + dr * d)) { gc += dc * d; gr += dr * d; found = true; break; } }
@@ -992,7 +992,7 @@ function pathTo(t, x, y) {
   if (t.path.length && !tSolidAt(x, y)) t.path[t.path.length - 1] = { x, y };
 }
 function pathToTile(t, c, r) { const p = tc(c, r); pathTo(t, p.x, p.y); }
-// Свободна ли прямая для тела радиуса rad
+// Is the straight line clear for a body of radius rad
 function lineClear(x0, y0, x1, y1, rad) {
   const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 8);
   for (let i = 1; i <= n; i++) {
@@ -1007,7 +1007,7 @@ function sightClear(x0, y0, x1, y1) {
   return true;
 }
 
-// --- Столкновения игрока (стены, мебель, «Домашка») ---
+// --- Player collisions (walls, furniture, Homework) ---
 function hwAt(x, y) { for (const h of G.hw) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return true; return false; }
 function solidP(x, y) { return solidAt(x, y) || hwAt(x, y); }
 function boxFree(x, y, r) {
@@ -1015,7 +1015,7 @@ function boxFree(x, y, r) {
          !solidP(x, y - r) && !solidP(x, y + r) && !solidP(x - r, y) && !solidP(x + r, y) && !solidP(x, y);
 }
 function moveP(p, dx, dy) {
-  // по X, с «подруливанием» на углах дверей
+  // along X, with corner nudging at doorways
   if (dx) {
     if (boxFree(p.x + dx, p.y, p.r)) p.x += dx;
     else for (const n of [4, -4, 8, -8, 12, -12, 16, -16]) { const s = Math.sign(n) * Math.min(Math.abs(n), Math.abs(dx) + 0.5); if (boxFree(p.x + dx, p.y + n, p.r) && boxFree(p.x, p.y + s, p.r)) { p.y += s; break; } }
@@ -1027,12 +1027,12 @@ function moveP(p, dx, dy) {
 }
 const inRect = (x, y, q) => x >= q.x && x <= q.x + q.pw && y >= q.y && y <= q.y + q.ph;
 
-// --- Эффекты ---
+// --- Effects ---
 function addFloat(x, y, text, color = '#fff', size = 13) { G.floats.push({ x, y, text, color, size, t: 0, life: 1.3 }); }
 function burst(x, y, color, n = 10, sp = 90) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * 0.4, sp); G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.35, 0.7), t: 0, color, size: rnd(2, 4) }); } }
 function toast(msg, ms = 1400) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
 
-// --- Главный апдейт ---
+// --- Main update ---
 function update(real) {
   if (G.over) { G.endT += real; updateFx(real); return; }
   if (G.countdown > 0) {
@@ -1041,7 +1041,7 @@ function update(real) {
     return;
   }
   if (G.quiz) quizTick(real);
-  const dt = real * (G.quiz ? 0.08 : 1); // Bullet Time во время задачки
+  const dt = real * (G.quiz ? 0.08 : 1); // Bullet Time during the quiz
   G.elapsed += dt; G.time -= dt; G.quizCd -= real;
   if (G.time <= 10 && G.time > 0) { const s = Math.ceil(G.time); if (s !== G.tickSec) { G.tickSec = s; Snd.tick(); } }
   if (G.time <= 0) { G.time = 0; endGame('time'); return; }
@@ -1071,7 +1071,7 @@ function updatePlayer(dt) {
   let vx, vy;
   if (p.dash > 0) { p.dash -= dt; vx = p.ddx * 470; vy = p.ddy * 470; }
   else { const sp = 172 * (p.boost > 0 ? 1.5 : 1); vx = inp.x * sp; vy = inp.y * sp; }
-  // в бассейне плывём в 2 раза медленнее
+  // swimming in the pool is 2× slower
   p.swim = tileAt(Math.floor(p.x / T), Math.floor(p.y / T)) === 'w';
   if (p.swim) { vx *= 0.5; vy *= 0.5; }
   p.moving = mag > 0.12 || p.dash > 0;
@@ -1080,42 +1080,42 @@ function updatePlayer(dt) {
   if (p.swim && p.moving && Math.random() < 0.35) G.particles.push({ x: p.x + rnd(-8, 8), y: p.y - 4, vx: rnd(-20, 20), vy: rnd(-30, -10), life: 0.5, t: 0, color: '#e6f7ff', size: rnd(1.5, 3) });
   if ((p.boost > 0 || p.dash > 0) && p.moving && Math.random() < 0.6) G.particles.push({ x: p.x + rnd(-6, 6), y: p.y + 6, vx: -vx * 0.1, vy: -vy * 0.1, life: 0.4, t: 0, color: p.dash > 0 ? '#ffffff' : '#c9a7ff', size: rnd(2, 4) });
 
-  // «Домашка» — касание открывает задачку
+  // Homework: touching it opens a quiz
   if (!G.quiz && G.quizCd <= 0) for (const h of G.hw) {
     const m = p.r + 3;
     if (p.x > h.x - m && p.x < h.x + h.w + m && p.y > h.y - m && p.y < h.y + h.h + m) { openQuiz(h); break; }
   }
-  // звёзды
+  // stars
   for (const s of G.stars) if (!s.got && Math.abs(s.x - p.x) < 20 && Math.abs(s.y - p.y) < 22) {
     s.got = true; G.starsGot++; Snd.star(); burst(s.x, s.y, '#ffd34d', 8); addFloat(s.x, s.y - 10, '+1', '#ffd34d', 12);
   }
-  // забытые вещи
+  // forgotten items
   for (const it of G.items) if (!it.got && Math.hypot(it.x - p.x, it.y - p.y) < 24) {
     it.got = true; Snd.item(); burst(it.x, it.y, '#7fe0ff', 16, 120); addFloat(it.x, it.y - 16, it.name + '!', '#bff2ff', 12);
-    if (G.items.every(i => i.got)) { G.allItemsT = 3; toast('Всё собрано! Беги в класс!'); }
+    if (G.items.every(i => i.got)) { G.allItemsT = 3; toast('Got everything! Run to class!'); }
   }
-  // бонусы
+  // power-ups
   for (const u of G.pus) if (!u.got && Math.hypot(u.x - p.x, u.y - p.y) < 22) {
     u.got = true; burst(u.x, u.y, '#ffffff', 12, 100);
-    if (u.type === 'energy') { p.boost = 5; Snd.boost(); addFloat(u.x, u.y - 14, 'СКОРОСТЬ!', '#d7b8ff'); }
-    if (u.type === 'shield') { p.shield = true; Snd.shield(); addFloat(u.x, u.y - 14, 'ЩИТ!', '#bff2ff'); }
-    if (u.type === 'clock') { G.time += 10; Snd.item(); addFloat(u.x, u.y - 14, '+10 СЕК', '#ffe08a'); }
+    if (u.type === 'energy') { p.boost = 5; Snd.boost(); addFloat(u.x, u.y - 14, 'SPEED!', '#d7b8ff'); }
+    if (u.type === 'shield') { p.shield = true; Snd.shield(); addFloat(u.x, u.y - 14, 'SHIELD!', '#bff2ff'); }
+    if (u.type === 'clock') { G.time += 10; Snd.item(); addFloat(u.x, u.y - 14, '+10 SEC', '#ffe08a'); }
   }
-  // зона тишины: замри на 4,5 с — станешь невидимкой на 8 с
+  // quiet zone: stand still for 4.5 s to turn invisible for 8 s
   const inQuiet = QUIET.some(q => inRect(p.x, p.y, q));
   p.inQuiet = inQuiet;
   if (inQuiet && !p.moving && p.hidden <= 0) {
     p.hideCharge += dt;
     if (p.hideCharge >= 4.5) {
-      p.hideCharge = 0; p.hidden = 8; Snd.hide(); addFloat(p.x, p.y - 44, 'НЕВИДИМКА!', '#b9f5b0', 13);
+      p.hideCharge = 0; p.hidden = 8; Snd.hide(); addFloat(p.x, p.y - 44, 'INVISIBLE!', '#b9f5b0', 13);
       G.teachers.forEach(t => { if (t.state === 'chase') { t.state = 'search'; t.searchT = 1.5; pathTo(t, t.lastSeen.x, t.lastSeen.y); } });
     }
   } else p.hideCharge = 0;
-  // финиш
+  // finish
   G.finishMsgT -= dt; G.allItemsT -= dt;
   if (Math.hypot(FINISH.x - p.x, FINISH.y - p.y) < 30) {
     if (G.items.every(i => i.got)) endGame('win');
-    else if (G.finishMsgT <= 0) { G.finishMsgT = 2.5; const left = G.items.filter(i => !i.got).map(i => i.name.toLowerCase()); toast('Не хватает: ' + left.join(', ')); Snd.wrong(); }
+    else if (G.finishMsgT <= 0) { G.finishMsgT = 2.5; const left = G.items.filter(i => !i.got).map(i => i.name.toLowerCase()); toast('Still missing: ' + left.join(', ')); Snd.wrong(); }
   }
 }
 
@@ -1153,9 +1153,9 @@ function updateTeacher(t, dt) {
     if (t.state === 'patrol') { t.wi = (t.wi + 1) % d.patrol.length; pathToTile(t, ...d.patrol[t.wi]); }
     else if (t.state === 'search') { t.searchT -= dt; t.anim += dt; if (Math.floor(t.searchT * 2) % 2) t.face = -t.face; if (t.searchT <= 0) { t.state = 'patrol'; pathToTile(t, ...d.patrol[t.wi]); } }
   }
-  // поймал!
+  // caught!
   if (t.state === 'chase' && p.inv <= 0 && p.hidden <= 0 && Math.hypot(p.x - t.x, p.y - t.y) < 20) caught(t);
-  // Mrs. Anna подбрасывает «Домашку»
+  // Mrs. Anna drops Homework
   if (d.dropsHomework) {
     t.dropT -= dt;
     if (t.dropT <= 0) {
@@ -1165,7 +1165,7 @@ function updateTeacher(t, dt) {
       const nearQuiet = QUIET.some(q => inRect(t.x, t.y, q));
       if (dyn < 2 && (ch === 'a' || ch === '.') && !nearQuiet && Math.hypot(p.x - t.x, p.y - t.y) > 90) {
         G.hw.push({ id: 'd' + Math.random(), x: c * T + 5, y: r * T + 5, w: T - 10, h: T - 10, dynamic: true, born: G.elapsed });
-        Snd.drop(); addFloat(t.x, t.y - 50, 'ДОМАШКА!', '#ffb36b', 12);
+        Snd.drop(); addFloat(t.x, t.y - 50, 'HOMEWORK!', '#ffb36b', 12);
       }
     }
   }
@@ -1178,7 +1178,7 @@ function followPath(t, speed, dt) {
     const n = t.path[t.pi], dx = n.x - t.x, dy = n.y - t.y, dist = Math.hypot(dx, dy);
     if (dist < 2) { t.pi++; continue; }
     const nx = dx / dist, ny = dy / dist;
-    // Mr. Murphy плохо вписывается в повороты
+    // Mr. Murphy is bad at corners
     if (t.def.turnPenalty && t.state === 'chase' && nx * t.dirx + ny * t.diry < 0.55 && t.turnSlow <= 0) { t.turnSlow = 0.5; t.mark = Math.max(t.mark, 0); }
     t.dirx = nx; t.diry = ny; if (Math.abs(nx) > 0.2) t.face = Math.sign(nx);
     const step = Math.min(dist, speed * dt); t.x += nx * step; t.y += ny * step; t.moving = true; t.anim += dt;
@@ -1189,13 +1189,13 @@ function followPath(t, speed, dt) {
 function caught(t) {
   const p = G.player;
   t.stun = 2.4; t.state = 'stun';
-  if (p.shield) { p.shield = false; p.inv = 1.4; Snd.shield(); addFloat(p.x, p.y - 46, 'ЩИТ СПАС!', '#bff2ff', 13); burst(p.x, p.y - 15, '#7fe0ff', 18, 140); return; }
+  if (p.shield) { p.shield = false; p.inv = 1.4; Snd.shield(); addFloat(p.x, p.y - 46, 'SHIELD SAVED YOU!', '#bff2ff', 13); burst(p.x, p.y - 15, '#7fe0ff', 18, 140); return; }
   G.lives--; p.inv = 2.4; G.shake = 1; Snd.caught(); addFloat(p.x, p.y - 46, '-1', '#ff6b6b', 16); burst(p.x, p.y - 15, '#ff6b6b', 16, 130);
   const dx = p.x - t.x, dy = p.y - t.y, m = Math.hypot(dx, dy) || 1; for (let i = 0; i < 6; i++) moveP(p, dx / m * 6, dy / m * 6);
   if (G.lives <= 0) endGame('caught');
 }
 
-// --- «Домашка!»: задачка на таблицу умножения ---
+// --- Homework!: times-table quiz ---
 function openQuiz(hw) {
   let a, b, guard = 0;
   do { a = rndi(2, 9); b = rndi(2, 9); } while (G.usedQ.has(a + 'x' + b) && guard++ < 30);
@@ -1211,20 +1211,20 @@ function openQuiz(hw) {
   $('qAns').innerHTML = G.quiz.opts.map((v, i) => `<button class="ans" data-v="${v}">${v}</button>`).join('');
   $('qAns').querySelectorAll('.ans').forEach(btn => btn.addEventListener('pointerdown', e => { e.stopPropagation(); answerQuiz(+btn.dataset.v); }));
   $('qNote').classList.remove('cheated'); $('cheatNote').classList.add('hidden'); $('cheatBtn').classList.remove('hidden');
-  $('qTime').textContent = '08 СЕК'; $('qTimer').classList.remove('low');
+  $('qTime').textContent = '08 SEC'; $('qTimer').classList.remove('low');
   $('quiz').classList.add('on'); cv.style.filter = 'saturate(.35) brightness(.82)';
   Input.reset();
 }
 function quizTick(real) {
   const q = G.quiz; if (q.done) return;
   q.t -= real; const s = Math.max(0, Math.ceil(q.t));
-  $('qTime').textContent = String(s).padStart(2, '0') + ' СЕК'; $('qTimer').classList.toggle('low', s <= 3);
+  $('qTime').textContent = String(s).padStart(2, '0') + ' SEC'; $('qTimer').classList.toggle('low', s <= 3);
   if (q.t <= 0) answerQuiz(null);
 }
 function openCheat() {
   const q = G.quiz; if (!q || q.done) return;
   q.cheat = true; Snd.page();
-  let html = `<div class="cap">ТАБЛИЦА НА ${q.a}</div>`;
+  let html = `<div class="cap">${q.a} TIMES TABLE</div>`;
   const rows = [...new Set([1, 2, q.b - 1, q.b, q.b + 1].filter(i => i >= 1 && i <= 10))].sort((x, y) => x - y);
   rows.forEach((i, k) => {
     if (k && i - rows[k - 1] > 1) html += '<div>...</div>';
@@ -1237,7 +1237,7 @@ function answerQuiz(v) {
   q.done = true; const ok = v === q.ans;
   $('qAns').querySelectorAll('.ans').forEach(b => {
     const bv = +b.dataset.v;
-    if (bv === q.ans) { b.classList.add('ok'); b.innerHTML = `${bv}<small>ПРАВИЛЬНО!</small>`; }
+    if (bv === q.ans) { b.classList.add('ok'); b.innerHTML = `${bv}<small>CORRECT!</small>`; }
     else if (bv === v) b.classList.add('bad');
   });
   if (ok) Snd.correct(); else Snd.wrong();
@@ -1250,17 +1250,17 @@ function closeQuiz(ok) {
   const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
   if (ok) {
     G.hw = G.hw.filter(x => x !== h); burst(hx, hy, '#fff3b0', 22, 150);
-    if (!q.cheat) { G.solvedClean++; p.boost = 5; p.shield = true; Snd.boost(); addFloat(p.x, p.y - 46, '+СКОРОСТЬ и ЩИТ!', '#b9f5b0', 13); }
-    else { G.solvedCheat++; addFloat(p.x, p.y - 46, 'ПРОХОД ОТКРЫТ', '#ffffff', 12); }
+    if (!q.cheat) { G.solvedClean++; p.boost = 5; p.shield = true; Snd.boost(); addFloat(p.x, p.y - 46, '+SPEED & SHIELD!', '#b9f5b0', 13); }
+    else { G.solvedCheat++; addFloat(p.x, p.y - 46, 'PATH CLEAR', '#ffffff', 12); }
   } else {
     G.wrong++; G.alert = 8; G.shake = 0.6;
-    addFloat(p.x, p.y - 46, 'ПОГОНЯ УСКОРИЛАСЬ!', '#ff8a8a', 13);
+    addFloat(p.x, p.y - 46, 'THE CHASE SPEEDS UP!', '#ff8a8a', 13);
     const dx = p.x - hx, dy = p.y - hy, m = Math.hypot(dx, dy) || 1; for (let i = 0; i < 8; i++) moveP(p, dx / m * 4, dy / m * 4);
   }
   G.quiz = null; G.quizCd = 1.0; Input.reset();
 }
 
-// --- Конец забега и очки ---
+// --- End of run and score ---
 function endGame(kind) {
   if (G.over) return;
   G.over = true; G.endT = 0; Input.reset();
@@ -1270,9 +1270,9 @@ function endGame(kind) {
   const score = G.starsGot * 100 + G.solvedClean * 250 + G.solvedCheat * 80 + itemsGot * 300 +
     (win ? 1500 + Math.ceil(G.time) * 25 + G.lives * 200 : 0);
   let rating, rStars;
-  if (win) { if (G.starsGot >= 35 && G.wrong === 0 && G.solvedCheat === 0) { rating = 'СУПЕР-СПРИНТЕР!'; rStars = 3; } else if (G.starsGot >= 20) { rating = 'ОТЛИЧНИК!'; rStars = 2; } else { rating = 'УСПЕЛ!'; rStars = 1; } }
-  else if (kind === 'time') { rating = 'ЧУТЬ-ЧУТЬ НЕ УСПЕЛ'; rStars = G.starsGot >= 20 ? 1 : 0; }
-  else { rating = 'ПОЙМАН!'; rStars = 0; }
+  if (win) { if (G.starsGot >= 35 && G.wrong === 0 && G.solvedCheat === 0) { rating = 'SUPER SPRINTER!'; rStars = 3; } else if (G.starsGot >= 20) { rating = 'STAR STUDENT!'; rStars = 2; } else { rating = 'MADE IT!'; rStars = 1; } }
+  else if (kind === 'time') { rating = 'ALMOST MADE IT'; rStars = G.starsGot >= 20 ? 1 : 0; }
+  else { rating = 'CAUGHT!'; rStars = 0; }
   const recs = store.get('records', []);
   const best = recs.length ? recs[0].score : 0;
   const d = new Date();
@@ -1282,11 +1282,11 @@ function endGame(kind) {
   setTimeout(() => showResult(), win ? 700 : 1100);
 }
 
-/* ===== 8. Отрисовка кадра ===== */
+/* ===== 8. Frame rendering ===== */
 const cv = $('game'), ctx = cv.getContext('2d');
 const mini = $('mini'), mctx = mini.getContext('2d');
 let DPR = 1, CW = 0, CH = 0;
-const VIEW_W = 352; // сколько «мира» видно по ширине (≈11 клеток)
+const VIEW_W = 352; // how much of the world is visible across (≈11 cells)
 function resize() {
   DPR = Math.min(2.5, window.devicePixelRatio || 1);
   CW = app.clientWidth; CH = app.clientHeight;
@@ -1300,7 +1300,7 @@ const app = $('app');
 function render() {
   const p = G.player, zoom = CW / VIEW_W * DPR;
   const vw = cv.width / zoom, vh = cv.height / zoom;
-  // камера следует за игроком (с небольшим опережением по направлению движения)
+  // camera follows the player (looking slightly ahead)
   const tx = clamp(p.x + p.dirx * 30 - vw / 2, 0, Math.max(0, W - vw)), ty = clamp(p.y + p.diry * 40 - vh / 2, -40, Math.max(0, H - vh) + 40);
   G.cam.x = lerp(G.cam.x, tx, 0.12); G.cam.y = lerp(G.cam.y, ty, 0.12);
   if (G.countdown > 2.9) { G.cam.x = tx; G.cam.y = ty; }
@@ -1309,17 +1309,17 @@ function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#c7d4df'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
   ctx.imageSmoothingEnabled = true;
-  // карта (только видимая часть)
+  // map (visible part only)
   const x0 = Math.max(0, cx), y0 = Math.max(0, cy), x1 = Math.min(W, cx + vw), y1 = Math.min(H, cy + vh);
   if (x1 > x0 && y1 > y0) ctx.drawImage(mapCv, x0 * MS, y0 * MS, (x1 - x0) * MS, (y1 - y0) * MS, x0, y0, x1 - x0, y1 - y0);
   const t = performance.now() / 1000;
   const vis = (x, y, m = 40) => x > cx - m && x < cx + vw + m && y > cy - m && y < cy + vh + m;
 
-  // подсветка зоны тишины, где стоит игрок
+  // highlight the quiet zone the player is in
   QUIET.forEach(q => { if (p.inQuiet && inRect(p.x, p.y, q)) { ctx.fillStyle = `rgba(120,230,120,${0.15 + Math.sin(t * 5) * 0.08})`; rr(ctx, q.x + 3, q.y + 3, q.pw - 6, q.ph - 6, 9); ctx.fill(); } });
-  // финиш «Твой класс»
+  // finish: Your class
   drawFinish(t);
-  // звёзды, вещи, бонусы
+  // stars, items, power-ups
   G.stars.forEach(s => { if (!s.got && vis(s.x, s.y)) drawStar(ctx, s.x, s.y + Math.sin(t * 3 + s.ph) * 2, 0.95, t + s.ph); });
   G.items.forEach(it => {
     if (it.got || !vis(it.x, it.y)) return;
@@ -1329,21 +1329,21 @@ function render() {
     ctx.fillStyle = '#fff'; [0, 2, 4].forEach(k => { const a = t * 2 + k; starPath(ctx, it.x + Math.cos(a) * 18, it.y + Math.sin(a) * 18, 3, 1.2); ctx.fill(); });
   });
   G.pus.forEach(u => { if (!u.got && vis(u.x, u.y)) { ctx.fillStyle = 'rgba(255,255,255,.35)'; circ(ctx, u.x, u.y, 16); ctx.fill(); drawItem(ctx, u.type, u.x, u.y + Math.sin(t * 3 + u.c) * 2.5, 0.95); } });
-  // «Домашка»
+  // Homework
   G.hw.forEach(h => { if (vis(h.x + h.w / 2, h.y + h.h / 2, 80)) drawHomework(h, t); });
-  // конусы зрения учителей
+  // teacher vision cones
   G.teachers.forEach(tt => { if (tt.stun <= 0 && vis(tt.x, tt.y, 300)) drawCone(tt); });
-  // персонажи — сортировка по Y для правильного перекрытия
+  // characters sorted by Y for correct overlap
   const ents = G.teachers.map(tt => ({ y: tt.y, f: () => drawTeacher(tt, t) }));
   ents.push({ y: p.y, f: () => drawPlayer(t) });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
-  // частицы и всплывающие надписи
+  // particles and floating text
   G.particles.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.color; circ(ctx, q.x, q.y, q.size); ctx.fill(); });
   ctx.globalAlpha = 1;
   G.floats.forEach(f => { ctx.globalAlpha = Math.min(1, (f.life - f.t) * 2.5); label(ctx, f.text, f.x, f.y, f.size, f.color); });
   ctx.globalAlpha = 1;
 
-  // экранные слои (в CSS-пикселях)
+  // screen layers (in CSS pixels)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const chasing = G.teachers.some(tt => tt.state === 'chase');
   if (chasing || G.alert > 0) {
@@ -1353,10 +1353,10 @@ function render() {
   if (p.hidden > 0) { const gr = ctx.createRadialGradient(CW / 2, CH / 2, CH * 0.3, CW / 2, CH / 2, CH * 0.75); gr.addColorStop(0, 'rgba(60,180,80,0)'); gr.addColorStop(1, 'rgba(60,180,80,.25)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH); }
   drawJoystick();
   if (G.countdown > 0) {
-    const n = Math.ceil(G.countdown), txt = n > 0 ? String(n) : 'ВПЕРЁД!', k = 1 + (G.countdown % 1) * 0.4;
+    const n = Math.ceil(G.countdown), txt = n > 0 ? String(n) : 'GO!', k = 1 + (G.countdown % 1) * 0.4;
     ctx.fillStyle = 'rgba(12,22,38,.35)'; ctx.fillRect(0, 0, CW, CH);
     ctx.save(); ctx.translate(CW / 2, CH * 0.42); ctx.scale(k, k); label(ctx, txt, 0, 0, CW * (n > 0 ? 0.28 : 0.15), '#ffc93c', '#6b3a05'); ctx.restore();
-    label(ctx, 'Собери 5 вещей и успей в класс!', CW / 2, CH * 0.58, CW * 0.05, '#fff', '#1e3150');
+    label(ctx, 'Find 5 items and get to class!', CW / 2, CH * 0.58, CW * 0.05, '#fff', '#1e3150');
   }
   drawMini(t);
   updateHUD();
@@ -1371,14 +1371,14 @@ function drawFinish(t) {
   for (let i = 0; i <= 10; i++) ctx.lineTo(x + 2 + i * 2.4, y - 39 + Math.sin(t * 6 + i * 0.6) * 2 + i * 0.3);
   ctx.lineTo(x + 26, y - 25); for (let i = 10; i >= 0; i--) ctx.lineTo(x + 2 + i * 2.4, y - 25 + Math.sin(t * 6 + i * 0.6) * 2 - (10 - i) * 0.3 + 3);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  label(ctx, 'ТВОЙ КЛАСС', x, y - 54, 10, open ? '#fff3b0' : '#ffffff');
+  label(ctx, 'YOUR CLASS', x, y - 54, 10, open ? '#fff3b0' : '#ffffff');
   if (!open) { const n = G.items.filter(i => i.got).length; label(ctx, n + '/' + G.items.length, x + 14, y - 31, 9); }
 }
 function drawHomework(h, t) {
   const horiz = h.w >= h.h, n = Math.max(1, Math.round((horiz ? h.w : h.h) / T));
   const pulse = h.dynamic ? 1 + Math.sin((G.elapsed - (h.born || 0)) * 6) * 0.03 : 1;
   ctx.save();
-  if (!h.dynamic) { // сигнальная лента
+  if (!h.dynamic) { // caution tape
     ctx.save(); rr(ctx, h.x, h.y + h.h / 2 - 5, h.w, 10, 2); ctx.clip();
     if (!horiz) { ctx.restore(); ctx.save(); rr(ctx, h.x + h.w / 2 - 5, h.y, 10, h.h, 2); ctx.clip(); }
     ctx.fillStyle = '#ffd43b'; ctx.fillRect(h.x - 20, h.y - 20, h.w + 40, h.h + 40);
@@ -1389,7 +1389,7 @@ function drawHomework(h, t) {
     const bx = horiz ? h.x + (i + 0.5) * h.w / n : h.x + h.w / 2, by = horiz ? h.y + h.h / 2 + 2 : h.y + (i + 0.5) * h.h / n + 2;
     drawBooks(ctx, bx, by, 0.78 * pulse, i + (h.id.length % 3));
   }
-  label(ctx, 'ДОМАШКА', h.x + h.w / 2, h.y - 6 + Math.sin(t * 3) * 1.5, 9, '#ffb36b', '#5a2a05');
+  label(ctx, 'HOMEWORK', h.x + h.w / 2, h.y - 6 + Math.sin(t * 3) * 1.5, 9, '#ffb36b', '#5a2a05');
   ctx.restore();
 }
 function drawCone(tt) {
@@ -1404,14 +1404,14 @@ function drawTeacher(tt, t) {
   if (tt.stun > 0) { ctx.globalAlpha = 0.85; }
   drawPerson(ctx, LOOKS[d.id], { t: tt.anim, moving: tt.moving, face: tt.face, happy: tt.state === 'chase' });
   ctx.restore();
-  // табличка с именем
+  // name tag
   ctx.font = `900 8px ${FONT}`; const w = ctx.measureText(d.name).width + 10;
   ctx.fillStyle = d.color; rr(ctx, tt.x - w / 2, tt.y - 52, w, 12, 6); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.name, tt.x, tt.y - 45.5);
   if (tt.stun > 0) { ctx.fillStyle = '#ffd43b'; for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1; starPath(ctx, tt.x + Math.cos(a) * 12, tt.y - 60 + Math.sin(a) * 4, 4, 1.8); ctx.fill(); } }
   else if (tt.state === 'chase') label(ctx, '!', tt.x + 14, tt.y - 60 + Math.sin(t * 12) * 2, 20, '#ff4d4d', '#5a0b0b');
   else if (tt.state === 'search') label(ctx, '?', tt.x + 14, tt.y - 60, 18, '#ffd43b', '#5a3b05');
-  if (d.turnPenalty && tt.turnSlow > 0) label(ctx, 'ой!', tt.x - 16, tt.y - 58, 9, '#fff', '#5a3b05');
+  if (d.turnPenalty && tt.turnSlow > 0) label(ctx, 'oops!', tt.x - 16, tt.y - 58, 9, '#fff', '#5a3b05');
 }
 function drawPlayer(t) {
   const p = G.player;
@@ -1419,20 +1419,20 @@ function drawPlayer(t) {
   if (p.hideCharge > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 4; circ(ctx, p.x, p.y - 14, 26); ctx.stroke();
     ctx.strokeStyle = '#4cd964'; ctx.beginPath(); ctx.arc(p.x, p.y - 14, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p.hideCharge / 4.5)); ctx.stroke();
-    label(ctx, 'тсс...', p.x, p.y - 50, 9, '#d9ffd0', '#1f6a2a');
+    label(ctx, 'shh...', p.x, p.y - 50, 9, '#d9ffd0', '#1f6a2a');
   }
   ctx.save();
-  if (p.swim) { ctx.beginPath(); ctx.rect(p.x - 40, p.y - 80, 80, 74); ctx.clip(); } // в воде видно только верх
+  if (p.swim) { ctx.beginPath(); ctx.rect(p.x - 40, p.y - 80, 80, 74); ctx.clip(); } // only the top half shows in water
   ctx.translate(p.x, p.y + 7);
   drawPerson(ctx, LOOKS[heroKey], { t: p.anim, moving: p.moving, face: p.face, alpha: p.hidden > 0 ? 0.45 : 1 });
   ctx.restore();
-  if (p.swim) { // круги на воде
+  if (p.swim) { // ripples
     ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5;
     for (let i = 0; i < 2; i++) { const k = (t * 1.2 + i * 0.5) % 1; ctx.globalAlpha = 1 - k; ell(ctx, p.x, p.y - 6, 12 + k * 12, 4 + k * 3); ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
   if (p.shield) { ctx.strokeStyle = `rgba(127,224,255,${0.6 + Math.sin(t * 6) * 0.25})`; ctx.lineWidth = 2.5; circ(ctx, p.x, p.y - 14, 24); ctx.stroke(); ctx.fillStyle = 'rgba(127,224,255,.12)'; ctx.fill(); }
-  if (p.hidden > 0) label(ctx, 'НЕВИДИМКА ' + Math.ceil(p.hidden), p.x, p.y - 50, 8, '#d9ffd0', '#1f6a2a');
+  if (p.hidden > 0) label(ctx, 'INVISIBLE ' + Math.ceil(p.hidden), p.x, p.y - 50, 8, '#d9ffd0', '#1f6a2a');
 }
 function drawMini(t) {
   const w = mini.width, h = mini.height, k = w / W;
@@ -1446,7 +1446,7 @@ function drawMini(t) {
   dot(G.player.x, G.player.y, 3.2, '#3fdc4f', '#fff');
 }
 
-// --- HUD (обновляем DOM только при изменениях) ---
+// --- HUD (DOM updated only on change) ---
 function setIf(key, val, fn) { if (G.hudCache[key] !== val) { G.hudCache[key] = val; fn(val); } }
 function updateHUD() {
   const p = G.player;
@@ -1456,16 +1456,16 @@ function updateHUD() {
   setIf('stars', G.starsGot, v => $('hStars').textContent = v);
   setIf('items', G.items.map(i => i.got ? 1 : 0).join(''), v => [...v].forEach((s, i) => $('hItems').children[i].classList.toggle('got', s === '1')));
   const chips = [];
-  if (p.shield) chips.push(`<div class="chip shield">${ICONS.shield}ЩИТ</div>`);
+  if (p.shield) chips.push(`<div class="chip shield">${ICONS.shield}SHIELD</div>`);
   if (p.boost > 0) chips.push(`<div class="chip boost">${ICONS.bolt}${Math.ceil(p.boost)} c</div>`);
   if (p.hidden > 0) chips.push(`<div class="chip hid">${ICONS.eye}${Math.ceil(p.hidden)} c</div>`);
-  if (G.alert > 0) chips.push(`<div class="chip alert">ТРЕВОГА!</div>`);
+  if (G.alert > 0) chips.push(`<div class="chip alert">ALERT!</div>`);
   setIf('chips', chips.join(''), v => $('hChips').innerHTML = v);
   let hint;
-  if (p.inQuiet && p.hidden <= 0) hint = 'Замри, чтобы спрятаться...';
-  else if (p.swim) hint = 'Плывёшь! В 2 раза медленнее, учителя в воду не лезут';
-  else if (G.items.every(i => i.got)) hint = 'Всё собрано! Беги к флагу «Твой класс»';
-  else hint = 'Найди: ' + G.items.filter(i => !i.got).map(i => i.short).join(' · ');
+  if (p.inQuiet && p.hidden <= 0) hint = 'Stand still to hide...';
+  else if (p.swim) hint = 'Swimming! 2× slower, but teachers stay out of the water';
+  else if (G.items.every(i => i.got)) hint = 'Got everything! Run to the "Your class" flag';
+  else hint = 'Find: ' + G.items.filter(i => !i.got).map(i => i.short).join(' · ');
   setIf('hint', hint, v => $('hint').textContent = v);
   setIf('dash', p.dashCd > 0, v => $('dashBtn').classList.toggle('cd', v));
 }
@@ -1477,7 +1477,7 @@ function buildItemSlots() {
   });
 }
 
-/* ===== 9. Управление ===== */
+/* ===== 9. Controls ===== */
 const Input = {
   keys: new Set(), joy: null, dashReq: null, touchSeen: false,
   reset() { this.keys.clear(); this.joy = null; }
@@ -1499,7 +1499,7 @@ function readInput() {
   if (Input.joy) { const j = Input.joy, dx = j.cx - j.bx, dy = j.cy - j.by, m = Math.hypot(dx, dy), R = 46; if (m > 6) { const k = Math.min(1, m / R); return { x: dx / m * k, y: dy / m * k }; } }
   return { x: 0, y: 0 };
 }
-// Плавающий джойстик + свайп-рывок (Pointer Events: и палец, и мышь)
+// Floating joystick + swipe dash (Pointer Events: finger and mouse)
 cv.addEventListener('pointerdown', e => {
   Snd.init();
   if (screen !== 'game' || !G || G.quiz || G.over || G.paused) return;
@@ -1512,13 +1512,13 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   const j = Input.joy; if (!j || j.id !== e.pointerId) return;
   const r = cv.getBoundingClientRect(); j.cx = e.clientX - r.left; j.cy = e.clientY - r.top;
-  const dx = j.cx - j.bx, dy = j.cy - j.by, m = Math.hypot(dx, dy), R = 60; // база «догоняет» палец
+  const dx = j.cx - j.bx, dy = j.cy - j.by, m = Math.hypot(dx, dy), R = 60; // the base follows the finger
   if (m > R) { j.bx = j.cx - dx / m * R; j.by = j.cy - dy / m * R; }
 });
 function endJoy(e) {
   const j = Input.joy; if (!j || j.id !== e.pointerId) return;
   const dt = performance.now() - j.t0, dx = j.cx - j.bx, dy = j.cy - j.by, m = Math.hypot(dx, dy);
-  if (dt < 220 && m > 28 && G && !G.quiz) Input.dashReq = { x: dx, y: dy }; // быстрый свайп = рывок
+  if (dt < 220 && m > 28 && G && !G.quiz) Input.dashReq = { x: dx, y: dy }; // quick swipe = dash
   Input.joy = null;
 }
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
@@ -1544,7 +1544,7 @@ function togglePause(force) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'game' && G && !G.over && !G.quiz) togglePause(true); });
 
-/* ===== 10. Экраны ===== */
+/* ===== 10. Screens ===== */
 const SCREENS = ['scrMenu', 'scrHero', 'scrRecords', 'scrHelp', 'scrBrief', 'scrResult'];
 let recReturn = 'menu';
 function show(name) {
@@ -1563,14 +1563,14 @@ function startGame() {
   $('dashBtn').classList.toggle('hidden', !(Input.touchSeen || matchMedia('(pointer:coarse)').matches));
 }
 
-// Сцена главного меню: небо, здание HTA, бегущие герой и учителя
+// Main menu scene: sky, HTA building, running hero and teachers
 const clouds = [{ x: 0.1, y: 0.12, s: 1 }, { x: 0.75, y: 0.08, s: 1.3 }, { x: 0.45, y: 0.2, s: 0.8 }];
 function drawMenuScene(dt) {
   const c = $('menuCv'), g = c.getContext('2d'), w = c.width, h = c.height, t = performance.now() / 1000;
   g.setTransform(1, 0, 0, 1, 0, 0);
   const sky = g.createLinearGradient(0, 0, 0, h * 0.62); sky.addColorStop(0, '#6cc0f0'); sky.addColorStop(1, '#d6f0fb'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
   clouds.forEach(cl => { cl.x += dt * 0.012 * cl.s; if (cl.x > 1.3) cl.x = -0.3; const x = cl.x * w, y = cl.y * h, s = w * 0.09 * cl.s; g.fillStyle = 'rgba(255,255,255,.95)'; [[0, 0, 1], [0.8, -0.3, 0.8], [1.5, 0.05, 0.7], [-0.7, 0.1, 0.7]].forEach(([dx, dy, k]) => { circ(g, x + dx * s, y + dy * s, s * k); g.fill(); }); });
-  // здание
+  // building
   const by = h * 0.62, wingH = h * 0.26;
   const wing = (x0, x1, top, persp) => {
     g.fillStyle = '#efe9dc'; g.beginPath(); g.moveTo(x0, by); g.lineTo(x0, by - wingH * persp[0]); g.lineTo(x1, by - wingH * persp[1]); g.lineTo(x1, by); g.closePath(); g.fill();
@@ -1582,18 +1582,18 @@ function drawMenuScene(dt) {
     }
   };
   wing(-w * 0.05, w * 0.33, 0, [1.25, 0.72]); wing(w * 0.67, w * 1.05, 0, [0.72, 1.25]);
-  // стеклянный центр
+  // glass centre
   const gx0 = w * 0.33, gx1 = w * 0.67, gTop = by - wingH * 0.8;
   g.fillStyle = '#3fae49'; g.fillRect(gx0, gTop - h * 0.02, gx1 - gx0, h * 0.025);
   const glass = g.createLinearGradient(0, gTop, 0, by); glass.addColorStop(0, '#9fd3ef'); glass.addColorStop(1, '#5f9fca'); g.fillStyle = glass; g.fillRect(gx0, gTop, gx1 - gx0, by - gTop);
   g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = w * 0.004; for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(gx0 + (gx1 - gx0) * k / 6, gTop); g.lineTo(gx0 + (gx1 - gx0) * k / 6, by); g.stroke(); }
   for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(gx0, gTop + (by - gTop) * k / 4); g.lineTo(gx1, gTop + (by - gTop) * k / 4); g.stroke(); }
-  // трава
+  // grass
   const grass = g.createLinearGradient(0, by, 0, h); grass.addColorStop(0, '#8fd16a'); grass.addColorStop(1, '#3f9a3a'); g.fillStyle = grass; g.fillRect(0, by, w, h - by);
   g.fillStyle = 'rgba(255,255,255,.08)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(w * (k / 5), by + h * 0.12 + (k % 2) * h * 0.05, w * 0.2, h * 0.02, 0, 0, Math.PI * 2); g.fill(); }
-  // дерево слева
+  // tree on the left
   g.fillStyle = '#7a5230'; g.fillRect(w * 0.04, by - h * 0.1, w * 0.02, h * 0.1); g.fillStyle = '#5bb04a'; circ(g, w * 0.05, by - h * 0.13, w * 0.07); g.fill();
-  // персонажи
+  // characters
   const S = h * 0.15 / 44, fy = h * 0.655;
   const fig = (look, x, y, s, ph, face) => { g.save(); g.translate(x, y + Math.sin(t * 7 + ph) * s * 1.2); g.scale(s, s); drawPerson(g, look, { t: t + ph, moving: true, face, happy: true }); g.restore(); };
   fig(LOOKS.murphy, w * 0.15, fy - h * 0.012, S * 0.95, 1.1, 1);
@@ -1605,7 +1605,7 @@ function renderHeroes() {
   const box = $('heroList'); box.innerHTML = '';
   Object.entries(HEROES).forEach(([k, h]) => {
     const card = document.createElement('div'); card.className = 'card hero-card' + (k === heroKey ? ' sel' : '');
-    card.innerHTML = `<canvas></canvas><div><b>${h.name}</b><span>${h.desc}<br>Худи HTA • зелёно-оранжевая</span></div>`;
+    card.innerHTML = `<canvas></canvas><div><b>${h.name}</b><span>${h.desc}<br>HTA hoodie • green &amp; orange</span></div>`;
     box.appendChild(card);
     const c = card.querySelector('canvas'); c.width = c.clientWidth * DPR || 180; c.height = c.clientHeight * DPR || 210;
     const g = c.getContext('2d'); g.translate(c.width / 2, c.height * 0.93); const s = c.height / 50; g.scale(s, s); drawPerson(g, LOOKS[k], { t: 0, face: 1, pose: k === heroKey ? 'cheer' : 'run', happy: true });
@@ -1614,12 +1614,12 @@ function renderHeroes() {
 }
 function renderRecords() {
   const recs = store.get('records', []), box = $('recBox');
-  if (!recs.length) { box.innerHTML = '<div class="rec-empty">Пока пусто. Сыграй первый забег!</div>'; return; }
+  if (!recs.length) { box.innerHTML = '<div class="rec-empty">Nothing here yet. Play your first run!</div>'; return; }
   const lastId = G && G.result ? G.result.recId : null;
-  box.innerHTML = `<table class="rec-table"><tr><th>#</th><th>ГЕРОЙ</th><th>ОЧКИ</th><th>ЗВЁЗДЫ</th><th></th></tr>${recs.map((r, i) =>
-    `<tr class="${r.id === lastId ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.score}</td><td>${r.stars}</td><td>${r.win ? 'успел' : r.date}</td></tr>`).join('')}</table>`;
+  box.innerHTML = `<table class="rec-table"><tr><th>#</th><th>HERO</th><th>SCORE</th><th>STARS</th><th></th></tr>${recs.map((r, i) =>
+    `<tr class="${r.id === lastId ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.score}</td><td>${r.stars}</td><td>${r.win ? 'made it' : r.date}</td></tr>`).join('')}</table>`;
 }
-// Брифинг: вся карта целиком с отметками
+// Briefing: the whole map with markers
 function drawBrief() {
   if (!mapCv) return;
   const c = $('briefCv'), g = c.getContext('2d'), w = c.width, h = c.height;
@@ -1633,25 +1633,25 @@ function drawBrief() {
   g.save(); g.translate(START.x, START.y + 10); g.scale(1.3, 1.3); drawPerson(g, LOOKS[heroKey], { face: 1, happy: true }); g.restore();
   label(g, HEROES[heroKey].name, START.x, START.y - 52, 13, '#d9ffd0', '#1f6a2a');
   g.fillStyle = '#ffa31a'; g.beginPath(); g.moveTo(FINISH.x, FINISH.y - 36); g.lineTo(FINISH.x + 26, FINISH.y - 28); g.lineTo(FINISH.x, FINISH.y - 20); g.fill(); g.fillStyle = '#5b6b7a'; g.fillRect(FINISH.x - 2, FINISH.y - 38, 4, 40);
-  label(g, 'ТВОЙ КЛАСС', FINISH.x - 10, FINISH.y - 50, 14, '#fff3b0');
+  label(g, 'YOUR CLASS', FINISH.x - 10, FINISH.y - 50, 14, '#fff3b0');
 }
-// Итоги
+// Results
 let confetti = [];
 function showResult() {
   const R = G.result;
-  $('resBanner').textContent = R.kind === 'caught' ? 'ПОЙМАЛИ!' : 'ЗВОНОК ПРОЗВЕНЕЛ!';
+  $('resBanner').textContent = R.kind === 'caught' ? 'CAUGHT!' : 'THE BELL RANG!';
   $('resBanner').classList.toggle('lose', !R.win);
-  $('resH1').textContent = R.win ? 'ТЫ УСПЕЛ В КЛАСС!' : R.kind === 'time' ? 'ТЫ ОПОЗДАЛ НА УРОК...' : 'УЧИТЕЛЬ ОТВЁЛ ТЕБЯ В КЛАСС';
-  $('resH2').textContent = R.win ? 'ПОБЕДА!' : 'ПОПРОБУЙ ЕЩЁ!';
+  $('resH1').textContent = R.win ? 'YOU MADE IT TO CLASS!' : R.kind === 'time' ? 'YOU WERE LATE FOR CLASS...' : 'A TEACHER WALKED YOU TO CLASS';
+  $('resH2').textContent = R.win ? 'VICTORY!' : 'TRY AGAIN!';
   const st = n => [0, 1, 2].map(i => i < n ? ICONS.star : ICONS.star.replace('#ffc93c', '#c8d0d8').replace('#c98a0b', '#9aa5b0')).join('');
   const solved = G.solvedClean + G.solvedCheat;
   const rows = [
-    ['Собрано звёзд:', `${ICONS.star} ${G.starsGot} / ${G.stars.length}`],
-    ['Осталось времени:', `${ICONS.clock} ${R.win ? fmtTime(G.time) : '00:00'}`],
-    ['Забытые вещи:', `${R.itemsGot} / ${ITEM_DEFS.length}`],
-    ['Решено домашек:', `${solved} / ${G.hwSeen}${solved && !G.solvedCheat && !G.wrong ? ' (без шпаргалок!)' : G.solvedCheat ? ` (шпаргалок: ${G.solvedCheat})` : ''}`],
-    ['Рейтинг:', `${R.rating} ${st(R.rStars)}`],
-    ['Очки:', `${R.score}${R.isBest ? ' <span class="res-new">Новый рекорд!</span>' : ''}`]
+    ['Stars collected:', `${ICONS.star} ${G.starsGot} / ${G.stars.length}`],
+    ['Time left:', `${ICONS.clock} ${R.win ? fmtTime(G.time) : '00:00'}`],
+    ['Forgotten items:', `${R.itemsGot} / ${ITEM_DEFS.length}`],
+    ['Homework solved:', `${solved} / ${G.hwSeen}${solved && !G.solvedCheat && !G.wrong ? ' (no cheat sheets!)' : G.solvedCheat ? ` (cheat sheets: ${G.solvedCheat})` : ''}`],
+    ['Rating:', `${R.rating} ${st(R.rStars)}`],
+    ['Score:', `${R.score}${R.isBest ? ' <span class="res-new">New record!</span>' : ''}`]
   ];
   $('resRows').innerHTML = rows.map(([a, b]) => `<div class="res-row"><span>${a}</span><b>${b}</b></div>`).join('');
   confetti = [];
@@ -1662,7 +1662,7 @@ function showResult() {
 function drawResult(dt) {
   const c = $('fxCv'), g = c.getContext('2d'), w = c.width, h = c.height, t = performance.now() / 1000;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
-  // флажки-гирлянда
+  // bunting
   const n = 9; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2 * DPR; g.beginPath(); g.moveTo(0, h * 0.02); g.quadraticCurveTo(w / 2, h * 0.08, w, h * 0.02); g.stroke();
   for (let i = 0; i < n; i++) { const x = (i + 0.5) / n * w, y = h * 0.02 + Math.sin((i + 0.5) / n * Math.PI) * h * 0.04; g.fillStyle = ['#e63946', '#4aa3df', '#ffc93c', '#3fae49'][i % 4]; g.beginPath(); g.moveTo(x - w * 0.03, y); g.lineTo(x + w * 0.03, y); g.lineTo(x, y + w * 0.06); g.fill(); }
   confetti.forEach(p => { p.y += p.vy * dt; p.x += p.vx * dt + Math.sin(t * 2 + p.r) * 0.0008; p.r += p.vr * dt; if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
@@ -1674,7 +1674,7 @@ function drawResult(dt) {
   const s = hh / 52;
   hg.save(); hg.translate(hw / 2, hh * 0.95 - (win ? Math.abs(Math.sin(t * 5)) * hh * 0.05 : 0)); hg.scale(s, s);
   drawPerson(hg, LOOKS[heroKey], { t, pose: win ? 'cheer' : 'run', face: 1, happy: win });
-  if (win) { // кубок над головой
+  if (win) { // trophy in hand
     hg.save(); hg.translate(15, -36); hg.scale(0.9, 0.9); hg.fillStyle = '#ffc93c'; hg.strokeStyle = '#8a5a06'; hg.lineWidth = 1;
     hg.beginPath(); hg.moveTo(-6, -8); hg.lineTo(6, -8); hg.quadraticCurveTo(6, 2, 0, 3); hg.quadraticCurveTo(-6, 2, -6, -8); hg.fill(); hg.stroke();
     hg.fillRect(-1.5, 3, 3, 3); hg.fillStyle = '#8a5a2b'; hg.fillRect(-4, 6, 8, 2.5); hg.restore();
@@ -1682,7 +1682,7 @@ function drawResult(dt) {
   hg.restore();
 }
 
-// --- Кнопки ---
+// --- Buttons ---
 const on = (id, fn) => $(id).addEventListener('click', e => { Snd.init(); Snd.click(); fn(e); });
 on('btnPlay', () => show('brief'));
 on('btnHero', () => show('hero'));
@@ -1690,7 +1690,7 @@ on('heroDone', () => show('menu'));
 on('btnRecords', () => { recReturn = 'menu'; show('records'); });
 on('btnRec2', () => { recReturn = 'result'; show('records'); });
 on('recBack', () => show(recReturn));
-on('recReset', e => { const b = $('recReset'); if (b.dataset.sure) { store.set('records', []); delete b.dataset.sure; b.textContent = 'СБРОСИТЬ'; renderRecords(); updateBest(); } else { b.dataset.sure = 1; b.textContent = 'ТОЧНО?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'СБРОСИТЬ'; }, 2500); } });
+on('recReset', e => { const b = $('recReset'); if (b.dataset.sure) { store.set('records', []); delete b.dataset.sure; b.textContent = 'RESET'; renderRecords(); updateBest(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'RESET'; }, 2500); } });
 on('btnHelp', () => show('help'));
 on('helpBack', () => show('menu'));
 on('btnStart', startGame);
@@ -1706,7 +1706,7 @@ $('btnSound').addEventListener('click', () => { Snd.on = !Snd.on; store.set('sou
 document.addEventListener('pointerdown', () => Snd.init(), { once: true });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-// --- Главный цикл ---
+// --- Main loop ---
 let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
@@ -1716,9 +1716,9 @@ function loop(now) {
   else if (screen === 'result') drawResult(real);
 }
 
-// --- Старт ---
+// --- Start ---
 function init() {
-  if (MAP_STR.some(r => r.length !== COLS)) console.warn('Карта: строки разной длины');
+  if (MAP_STR.some(r => r.length !== COLS)) console.warn('Map: rows have different lengths');
   fillIcons(); syncSoundBtn();
   $('spiral').innerHTML = '<i></i>'.repeat(9);
   buildItemSlots(); renderMap();
@@ -1726,7 +1726,7 @@ function init() {
   show('menu'); resize();
   requestAnimationFrame(loop);
 }
-// Для отладки из консоли
+// For debugging from the console
 window.HTA = { get state() { return G; }, startGame, show };
 init();
 })();
