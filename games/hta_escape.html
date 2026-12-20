@@ -621,20 +621,20 @@ const GAME_TIME = 90;
 // Character looks
 const LOOKS = {
   david: { skin: '#f4cda6', hair: '#ecc65a', style: 'spiky', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2b3f66', shoes: '#5b4636', bag: '#8a5a2b' },   // blond
-  daniel: { skin: '#f6d4b8', hair: '#c8502a', style: 'curly', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#33405c', shoes: '#e9e9e9', bag: '#3d6fb0' }, // red hair
+  daniel: { skin: '#f6d4b8', hair: '#c8502a', style: 'straight', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#33405c', shoes: '#e9e9e9', bag: '#3d6fb0' }, // red hair
   zhanna: { skin: '#f3d6be', hair: '#221a16', style: 'bob', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2f3d5c', shoes: '#ffffff', bag: '#e07a9a' },
-  diana: { skin: '#e8c29e', hair: '#1a1411', style: 'long', top: '#6e2340', puffer: true, collar: '#f07a24', legs: '#3b4a68', shoes: '#4a3a30', gloves: '#3f7fd8', bag: '#2f3d5c' },
-  kenes: { skin: '#dcaa7e', hair: '#1c1612', style: 'short', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#3c4f7a', shoes: '#f37d1e', bag: '#6b4a2f' },  // dark hair
+  diana: { skin: '#e8c29e', hair: '#1a1411', style: 'wavy', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2b3f66', shoes: '#4a3a30', bag: '#c0638a' },
+  kenes: { skin: '#dcaa7e', hair: '#1c1612', style: 'curly', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#3c4f7a', shoes: '#f37d1e', bag: '#6b4a2f' },  // dark hair
   murphy: { skin: '#c68b5b', hair: '#141414', style: 'short', top: '#2b2f36', inner: '#f08a24', blazer: true, legs: '#232a35', shoes: '#6b4a2f', glasses: true, prop: 'tablet' },
   anna: { skin: '#f6d3b8', hair: '#a9794e', style: 'ponytail', top: '#e8dcc3', inner: '#ffffff', blazer: true, legs: '#5577a8', shoes: '#6b4a2f', glasses: true, prop: 'flask' },
   aigerim: { skin: '#e3b48c', hair: '#1f1410', style: 'bun', top: '#1f6f78', inner: '#ffffff', blazer: true, skirt: true, legs: '#1f6f78', shoes: '#111111', glasses: true, prop: 'clipboard' }
 };
 const HEROES = {
   david: { name: 'David', desc: 'Blond • fast and cheerful' },
-  daniel: { name: 'Daniel', desc: 'Redhead • dash master' },
-  kenes: { name: 'Kenes', desc: 'Dark hair • times-table king' },
+  daniel: { name: 'Daniel', desc: 'Straight red hair • dash master' },
+  kenes: { name: 'Kenes', desc: 'Dark curly hair • times-table king' },
   zhanna: { name: 'Zhanna', desc: 'Dark bob with bangs • agile' },
-  diana: { name: 'Diana', desc: 'Long hair, burgundy puffer • quick' }
+  diana: { name: 'Diana', desc: 'Long wavy hair • quick' }
 };
 
 // Teachers: patrol routes (cells), speeds, vision
@@ -669,6 +669,11 @@ function drawPerson(g, L, o = {}) {
   if (L.style === 'ponytail') { g.save(); g.translate(-7, -35); g.rotate(-0.6 + (mv ? Math.sin(ph) * 0.3 : 0)); g.fillStyle = L.hair; ell(g, -2, 6, 3.4, 8); g.fill(); g.stroke(); g.restore(); }
   // backpack
   if (L.bag) { g.fillStyle = L.bag; rr(g, -12.5, -26, 6.5, 13, 2.5); g.fill(); g.stroke(); }
+  if (L.style === 'wavy') { // long, slightly wavy hair falling over the back (drawn over the backpack)
+    g.fillStyle = L.hair; rr(g, -13, -38.5, 15, 22, 6); g.fill(); g.stroke();
+    [[-12, -16.8], [-8.6, -15.6], [-5.2, -16.6]].forEach(([wx, wy]) => { circ(g, wx, wy, 2.7); g.fill(); g.stroke(); });
+    g.beginPath(); g.moveTo(-13, -32); g.quadraticCurveTo(-15.5, -28, -13, -24); g.quadraticCurveTo(-15.5, -20.5, -12.8, -17); g.lineTo(-10, -22); g.closePath(); g.fill();
+  }
   // far arm
   arm(g, L, -6, -23, pose === 'cheer' ? 2.25 : (mv ? -sw * 0.9 : 0.12), true);
   // legs
@@ -715,6 +720,12 @@ function drawPerson(g, L, o = {}) {
   } else if (L.style === 'bob') { // straight bangs and a lock in front of the ear
     g.beginPath(); g.moveTo(-5, -38.5); g.quadraticCurveTo(3, -41.5, 9.8, -37); g.lineTo(9.8, -33.2); g.lineTo(-2.5, -33.8); g.closePath(); g.fill();
     rr(g, 7.6, -36, 3.2, 12.5, 1.5); g.fill();
+  } else if (L.style === 'straight') { // straight, even fringe
+    g.beginPath(); g.moveTo(-6, -37.5); g.quadraticCurveTo(2, -42, 10, -36.5); g.lineTo(10, -34.2); g.lineTo(-1, -34.6); g.lineTo(-6, -33); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .7; g.beginPath(); for (let k = 0; k < 4; k++) { g.moveTo(1 + k * 2.6, -38.5); g.lineTo(1 + k * 2.6, -34.6); } g.stroke(); g.strokeStyle = '#22303d'; g.lineWidth = 1.2;
+  } else if (L.style === 'wavy') { // side part and a wavy lock
+    g.beginPath(); g.moveTo(-5, -38.5); g.quadraticCurveTo(4, -42, 10, -36); g.lineTo(9.5, -33.5); g.quadraticCurveTo(5, -37.5, -2, -35.5); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(8, -36); g.quadraticCurveTo(11.5, -32, 8.8, -29); g.quadraticCurveTo(11.8, -26, 9, -22.5); g.quadraticCurveTo(11.5, -20, 9.6, -17.5); g.lineTo(7.6, -19); g.quadraticCurveTo(9, -21, 7.4, -24); g.quadraticCurveTo(9.4, -27, 7.2, -29.5); g.quadraticCurveTo(9.4, -32.5, 7, -35); g.closePath(); g.fill();
   } else if (L.style === 'curly') {
     [[-5, -38], [-1, -40.5], [3.5, -40.5], [7.5, -38], [9, -34]].forEach(([cx, cy]) => { circ(g, cx, cy, 3.6); g.fill(); g.stroke(); });
   } else if (L.style === 'bun') {
