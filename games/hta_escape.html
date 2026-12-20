@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>HTA Escape: Recess Rush</title>
-<meta name="claude:search" content="Offline arcade game for phone and browser: a student in a green and orange hoodie runs across the ground floor of a school, collects stars and forgotten items and must reach class within 90 seconds. Three teachers patrol the halls, quiet zones let you hide, and homework barriers pop up times-table quizzes with a cheat sheet. Cartoon Canvas graphics, joystick and swipes, high scores. Similar to Pac-Man and stealth escape games.">
+<meta name="claude:search" content="Offline arcade game for phone and browser: a student in a green and orange hoodie runs across the ground floor of a school, collects stars and forgotten items and must reach class within 90 seconds. Three teachers patrol the halls, quiet zones let you hide, and homework barriers pop up times-table quizzes with a cheat sheet. Cartoon Canvas graphics, joystick and swipes, high scores. Two modes: times tables or fractions, with a New Year theme of trees and snowmen. Similar to Pac-Man and stealth escape games.">
 <!--
   HTA Escape: Recess Rush
   Offline game in a single file: HTML + CSS + JS (Canvas 2D, Web Audio API).
@@ -57,7 +57,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .btn.green{background:linear-gradient(#86de5d,#36a83c);box-shadow:0 1.4cqw 0 #1f7a2a,0 2.4cqw 3cqw rgba(0,0,0,.3),inset 0 .5cqw 0 rgba(255,255,255,.55);text-shadow:0 .5cqw 0 #1f6a2a}
 .btn.navy{background:linear-gradient(#4a6a96,#2c4468);box-shadow:0 1.4cqw 0 #18283f,0 2.4cqw 3cqw rgba(0,0,0,.3),inset 0 .5cqw 0 rgba(255,255,255,.3);text-shadow:0 .5cqw 0 #18283f}
 .btn svg{width:1.1em;height:1.1em;flex:none}
-.icon-btn{width:12cqw;height:12cqw;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.icon-btn{width:12cqw;height:12cqw;border-radius:50%;background:rgba(30,49,80,.8);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
 .icon-btn svg{width:7cqw;height:7cqw}
 
 /* --- Screens --- */
@@ -81,7 +81,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .menu-buttons{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4cqw}
 .menu-row{display:flex;gap:4cqw;width:100%}
 .menu-row .btn{flex:1;font-size:5cqw;padding:3.6cqw 2cqw}
-.menu-foot{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:4cqw;font-size:2.6cqw;white-space:nowrap;font-weight:900;color:rgba(255,255,255,.85);text-shadow:0 .3cqw 0 rgba(0,0,0,.35)}
+.menu-foot{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:4cqw;font-size:2.6cqw;white-space:nowrap;font-weight:900;color:#1e3150}
 .menu-best{position:absolute;top:4cqw;right:4cqw;z-index:2;background:rgba(30,49,80,.85);border-radius:3cqw;padding:1.6cqw 3cqw;font-weight:900;font-size:3.6cqw;display:flex;gap:1.5cqw;align-items:center}
 .menu-best svg{width:4.4cqw;height:4.4cqw}
 
@@ -89,11 +89,11 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 .panel-screen{background:linear-gradient(#24406a,#142540);padding:6cqw 5cqw;overflow-y:auto}
 .panel-title{font-size:8cqw;font-weight:900;color:#ffc93c;-webkit-text-stroke:.6cqw #6b3a05;paint-order:stroke fill;text-shadow:0 .8cqw 0 #6b3a05;margin:2cqw 0 4cqw;text-align:center}
 .card{background:#fff;color:#1d2b3a;border-radius:4cqw;box-shadow:0 1.4cqw 0 rgba(0,0,0,.25);width:100%}
-.heroes{display:flex;flex-direction:column;gap:3.5cqw;width:100%}
-.hero-card{display:flex;align-items:center;gap:4cqw;padding:2.4cqw 4cqw;border:1cqw solid transparent;cursor:pointer}
+.heroes{display:flex;flex-direction:column;gap:2.4cqw;width:100%}
+.hero-card{display:flex;align-items:center;gap:4cqw;padding:1.2cqw 4cqw;border:1cqw solid transparent;cursor:pointer}
 .hero-card.sel{border-color:#f39a1e;background:#fff6e2}
-.hero-card canvas{width:24cqw;height:28cqw;flex:none}
-.hero-card b{font-size:7cqw;display:block}
+.hero-card canvas{width:18cqw;height:21cqw;flex:none}
+.hero-card b{font-size:6cqw;display:block}
 .hero-card span{font-size:3.6cqw;color:#4b5b6b;font-weight:700}
 .panel-foot{margin-top:auto;padding-top:5cqw;display:flex;gap:4cqw;width:100%;justify-content:center}
 .rec-table{width:100%;border-collapse:collapse;font-size:4cqw;font-weight:800}
@@ -116,7 +116,12 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 #briefCv{flex:1;min-height:0;width:100%}
 .brief-mission{width:92%;margin-top:1cqw;padding:3cqw 4cqw;font-size:3.6cqw;line-height:1.4;font-weight:800;color:#1d2b3a;background:#fff7e3;border:.6cqw solid #e6c27a;border-radius:3cqw}
 .brief-mission b{color:#c9600c}
-.brief-strip{margin:3cqw 0 2cqw;background:#fff2d1;color:#1d2b3a;font-weight:900;font-size:3.6cqw;white-space:nowrap;padding:1.8cqw 5cqw;border:.6cqw solid #1d2b3a;border-radius:1cqw}
+.modes{display:flex;gap:3cqw;width:92%;margin-top:2.4cqw}
+.mode{flex:1;background:#fff;color:#1d2b3a;border:.8cqw solid #cfd8e3;border-radius:3cqw;padding:2cqw;font-weight:900;font-size:4.4cqw;line-height:1.1}
+.mode small{display:block;font-size:3.1cqw;font-weight:800;color:#5b6b7b;margin-top:.6cqw}
+.mode.sel{border-color:#f39a1e;background:#fff3d6;box-shadow:0 .8cqw 0 #f39a1e}
+.mode.hard.sel{border-color:#e63946;background:#ffe5e7;box-shadow:0 .8cqw 0 #e63946}
+.brief-strip{margin:2.4cqw 0 2cqw;background:#fff2d1;color:#1d2b3a;font-weight:900;font-size:3.6cqw;white-space:nowrap;padding:1.8cqw 5cqw;border:.6cqw solid #1d2b3a;border-radius:1cqw}
 .brief-foot{width:100%;background:linear-gradient(#22395d,#152842);padding:4cqw 0 5cqw;display:flex;justify-content:center}
 
 /* --- HUD --- */
@@ -191,6 +196,13 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
 #cheatNote{position:absolute;top:17cqw;right:5cqw;z-index:3;width:44cqw;padding:3cqw 4cqw;border-radius:1.5cqw;color:#1d2b3a;
   background-color:#fff6c8;background-image:repeating-linear-gradient(transparent 0,transparent 6.6cqw,#d9d2a8 6.6cqw,#d9d2a8 6.9cqw);
   box-shadow:0 0 0 .6cqw #f2c94c,0 2cqw 4cqw rgba(0,0,0,.35);transform:rotate(2deg);font-size:4.6cqw;font-weight:800;line-height:6.9cqw;animation:pop .2s}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.6em;margin:0 .1em}
+.fr span:first-child{border-bottom:.13em solid currentColor;padding:0 .15em .08em}
+.fr span:last-child{padding-top:.08em}
+.q-expr.frac{font-size:12cqw;margin:1cqw 0 2.5cqw;white-space:nowrap}
+.ans .fr{font-size:.62em}
+.ans .fr span:first-child{box-shadow:0 .06em 0 rgba(120,60,0,.6)}
+#cheatNote.wide{width:60cqw;font-size:4.2cqw}
 #cheatNote .hl{background:#ffe27a;border-radius:1cqw;padding:0 1cqw;font-weight:900;color:#000}
 #cheatNote .cap{font-size:3.2cqw;color:#a3761a;line-height:1.2;margin-bottom:1cqw}
 
@@ -239,7 +251,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
     </div>
     <div class="hud-tc">
       <div class="pill starsbox"><span class="ic" data-ic="star"></span><b id="hStars">0</b><span id="hStarsTotal">/ 50</span></div>
-      <div class="tab">HTA ESCAPE</div>
+      <div class="tab" id="hTab">HTA ESCAPE</div>
       <div class="items" id="hItems"></div>
     </div>
     <div class="hud-tr">
@@ -309,7 +321,8 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
       Get caught and you lose a heart. You have 3 lives.
       <h3>Quiet zones</h3>
       Step into a green zone and <b>stand still for 4–5 seconds</b> to turn invisible for 8 seconds.
-      <h3>Homework</h3>
+      <h3>Homework and modes</h3>
+      <b>Easy</b> mode: times tables (8 seconds). <b>Hard</b> mode: multiplying and dividing fractions (15 seconds); solving without the cheat sheet scores double.<br>
       Bump into a pile of notebooks and you get a math problem. Solve it <b>on your own</b> and the barrier disappears, plus you get speed and a shield. With the <b>cheat sheet</b> it just disappears. A wrong answer makes the teachers spot you and run faster.
     </div>
     <div class="panel-foot"><button class="btn green" id="helpBack">GOT IT</button></div>
@@ -325,6 +338,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
     <canvas id="briefCv"></canvas>
     <div class="brief-mission">Mission: find the <b>goggles</b>, <b>sneakers</b>, <b>tablet</b>, <b>pasta</b> and <b>microphone</b>, then run to the <b>"Your class"</b> flag. Don't get caught by the teachers!</div>
     <div class="brief-strip">SCHOOL ESCAPE • 90 SECONDS TO THE BELL</div>
+    <div class="modes"><button class="mode" data-m="easy">EASY<small>times tables</small></button><button class="mode hard" data-m="hard">HARD<small>fractions: × and ÷</small></button></div>
     <div class="brief-foot"><button class="btn orange big" id="btnStart" style="font-size:7.6cqw;white-space:nowrap">START RUN <span class="ic" data-ic="arrow"></span></button></div>
   </div>
 
@@ -337,7 +351,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
         <div class="spiral" id="spiral"></div>
         <div class="q-head">
           <div class="q-title">HOMEWORK!</div>
-          <div class="q-sub">MATH</div>
+          <div class="q-sub" id="qSub">MATH</div>
           <div class="q-timer" id="qTimer"><span class="ic" data-ic="clock"></span><span id="qTime">08 SEC</span></div>
         </div>
         <div class="q-expr" id="qExpr">7 × 8 = ?</div>
@@ -547,7 +561,20 @@ const MAP_STR = [
 ];
 const COLS = 28, ROWS = MAP_STR.length, W = COLS * T, H = ROWS * T;
 const grid = MAP_STR.map(r => r.split(''));
-const SOLID = new Set(['#', ' ', 'S', 'D', 'T', 'G', 'L', 'g']);      // for the player
+// New Year: Christmas trees (X) and snowmen (M) placed on top of the floor plan
+const DECOR = [
+  { type: 'tree', c: 7, r: 24, h: 2, s: 1.35 },   // big tree in the Atrium
+  { type: 'tree', c: 15, r: 44, s: 0.9 },         // by the Main Entrance
+  { type: 'snowman', c: 12, r: 44, s: 0.9 },
+  { type: 'snowman', c: 10, r: 13, s: 0.9 },      // pool deck
+  { type: 'snowman', c: 26, r: 13, s: 0.9 },      // basketball hall
+  { type: 'snowman', c: 5, r: 29, s: 0.85 },      // Atrium corner
+  { type: 'snowman', c: 26, r: 31, s: 0.85 }      // classrooms
+];
+const UNDER = {}; // floor under each decor tile
+DECOR.forEach(d => { const ch = d.type === 'tree' ? 'X' : 'M'; for (let k = 0; k < (d.h || 1); k++) { UNDER[d.c + ',' + (d.r - k)] = grid[d.r - k][d.c]; grid[d.r - k][d.c] = ch; } });
+const BULBS = []; // garland bulbs along the walls (twinkle every frame)
+const SOLID = new Set(['#', ' ', 'S', 'D', 'T', 'G', 'L', 'g', 'X', 'M']);      // for the player
 const TSOLID = new Set([...SOLID, 'w']);                                 // teachers don't swim
 const SIGHT_BLOCK = new Set(['#', ' ', 'g']);
 const tileAt = (c, r) => (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? ' ' : grid[r][c];
@@ -595,6 +622,8 @@ const GAME_TIME = 90;
 const LOOKS = {
   david: { skin: '#f4cda6', hair: '#ecc65a', style: 'spiky', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2b3f66', shoes: '#5b4636', bag: '#8a5a2b' },   // blond
   daniel: { skin: '#f6d4b8', hair: '#c8502a', style: 'curly', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#33405c', shoes: '#e9e9e9', bag: '#3d6fb0' }, // red hair
+  zhanna: { skin: '#f3d6be', hair: '#221a16', style: 'bob', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#2f3d5c', shoes: '#ffffff', bag: '#e07a9a' },
+  diana: { skin: '#e8c29e', hair: '#1a1411', style: 'long', top: '#6e2340', puffer: true, collar: '#f07a24', legs: '#3b4a68', shoes: '#4a3a30', gloves: '#3f7fd8', bag: '#2f3d5c' },
   kenes: { skin: '#dcaa7e', hair: '#1c1612', style: 'short', top: '#2f9e44', accent: '#f08c1a', stripe: true, legs: '#3c4f7a', shoes: '#f37d1e', bag: '#6b4a2f' },  // dark hair
   murphy: { skin: '#c68b5b', hair: '#141414', style: 'short', top: '#2b2f36', inner: '#f08a24', blazer: true, legs: '#232a35', shoes: '#6b4a2f', glasses: true, prop: 'tablet' },
   anna: { skin: '#f6d3b8', hair: '#a9794e', style: 'ponytail', top: '#e8dcc3', inner: '#ffffff', blazer: true, legs: '#5577a8', shoes: '#6b4a2f', glasses: true, prop: 'flask' },
@@ -603,7 +632,9 @@ const LOOKS = {
 const HEROES = {
   david: { name: 'David', desc: 'Blond • fast and cheerful' },
   daniel: { name: 'Daniel', desc: 'Redhead • dash master' },
-  kenes: { name: 'Kenes', desc: 'Dark hair • times-table king' }
+  kenes: { name: 'Kenes', desc: 'Dark hair • times-table king' },
+  zhanna: { name: 'Zhanna', desc: 'Dark bob with bangs • agile' },
+  diana: { name: 'Diana', desc: 'Long hair, burgundy puffer • quick' }
 };
 
 // Teachers: patrol routes (cells), speeds, vision
@@ -634,6 +665,7 @@ function drawPerson(g, L, o = {}) {
 
   // hair at the back
   if (L.style === 'long') { g.fillStyle = L.hair; rr(g, -9.5, -37, 12, 19, 5); g.fill(); g.stroke(); }
+  if (L.style === 'bob') { g.fillStyle = L.hair; rr(g, -10, -38.5, 20, 15.5, 6); g.fill(); g.stroke(); }
   if (L.style === 'ponytail') { g.save(); g.translate(-7, -35); g.rotate(-0.6 + (mv ? Math.sin(ph) * 0.3 : 0)); g.fillStyle = L.hair; ell(g, -2, 6, 3.4, 8); g.fill(); g.stroke(); g.restore(); }
   // backpack
   if (L.bag) { g.fillStyle = L.bag; rr(g, -12.5, -26, 6.5, 13, 2.5); g.fill(); g.stroke(); }
@@ -650,7 +682,13 @@ function drawPerson(g, L, o = {}) {
     g.fillStyle = L.shoes; ell(g, -2.4 + st, -1.2 - l1, 3.8, 2.3); g.fill(); g.stroke(); ell(g, 4 - st, -1.2 - l2, 3.8, 2.3); g.fill(); g.stroke();
   }
   // body
-  g.fillStyle = L.top; rr(g, -8, -25.5, 16, 14.5, 5); g.fill(); g.stroke();
+  if (L.puffer) { // quilted puffer jacket with an orange collar
+    g.fillStyle = L.top; rr(g, -9, -26, 18, 17.5, 5.5); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = .9;
+    for (const qy of [-21.5, -17, -12.5]) { g.beginPath(); g.moveTo(-8.5, qy); for (let k = 0; k < 4; k++) g.quadraticCurveTo(-6.4 + k * 4.25, qy + 1.6, -4.25 + k * 4.25, qy); g.stroke(); }
+    g.strokeStyle = '#22303d'; g.lineWidth = 1.2; g.fillStyle = L.collar; rr(g, -6, -27.2, 12, 3.4, 1.5); g.fill(); g.stroke();
+    g.fillStyle = L.collar; g.fillRect(-0.6, -24, 1.4, 14);
+  } else { g.fillStyle = L.top; rr(g, -8, -25.5, 16, 14.5, 5); g.fill(); g.stroke(); }
   if (L.stripe) { // HTA stripe: orange chevron with white trim
     g.save(); rr(g, -8, -25.5, 16, 14.5, 5); g.clip();
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-9, -22.5); g.lineTo(0, -18); g.lineTo(9, -22.5); g.lineTo(9, -19.5); g.lineTo(0, -15); g.lineTo(-9, -19.5); g.fill();
@@ -674,6 +712,9 @@ function drawPerson(g, L, o = {}) {
   ell(g, -4, -31.5, 4.4, 6.8); g.fill();
   if (L.style === 'spiky') {
     g.beginPath(); g.moveTo(-7, -35); g.lineTo(-5, -43); g.lineTo(-1, -38.5); g.lineTo(2, -45); g.lineTo(4.5, -39); g.lineTo(9, -43); g.lineTo(8.5, -36); g.lineTo(10.5, -35); g.lineTo(8, -32); g.closePath(); g.fill(); g.stroke();
+  } else if (L.style === 'bob') { // straight bangs and a lock in front of the ear
+    g.beginPath(); g.moveTo(-5, -38.5); g.quadraticCurveTo(3, -41.5, 9.8, -37); g.lineTo(9.8, -33.2); g.lineTo(-2.5, -33.8); g.closePath(); g.fill();
+    rr(g, 7.6, -36, 3.2, 12.5, 1.5); g.fill();
   } else if (L.style === 'curly') {
     [[-5, -38], [-1, -40.5], [3.5, -40.5], [7.5, -38], [9, -34]].forEach(([cx, cy]) => { circ(g, cx, cy, 3.6); g.fill(); g.stroke(); });
   } else if (L.style === 'bun') {
@@ -692,7 +733,7 @@ function drawPerson(g, L, o = {}) {
 function arm(g, L, sx, sy, ang, back) {
   g.save(); g.translate(sx, sy); g.rotate(ang);
   g.fillStyle = back ? shade(L.top, -0.18) : L.top; rr(g, -2.4, -1, 4.8, 11, 2.2); g.fill(); g.stroke();
-  g.fillStyle = L.skin; circ(g, 0, 10.5, 2.4); g.fill(); g.stroke();
+  g.fillStyle = L.gloves || L.skin; circ(g, 0, 10.5, 2.4); g.fill(); g.stroke();
   g.restore();
 }
 function drawProp(g, type, x, y) {
@@ -772,6 +813,43 @@ function drawBooks(g, x, y, s = 1, seed = 0) {
 }
 
 /* ===== 6. Map pre-render (drawn once into an offscreen canvas) ===== */
+function drawTree(g, x, y, s, t) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round';
+  g.fillStyle = 'rgba(20,30,40,.22)'; ell(g, 0, 0, 20, 6); g.fill();
+  g.fillStyle = '#7a4a24'; g.fillRect(-4, -11, 8, 11);
+  g.fillStyle = '#c0392b'; rr(g, -9, -9, 18, 9, 2); g.fill();
+  [[27, -9], [22, -26], [16, -41]].forEach(([w, yb]) => {
+    g.fillStyle = '#2f8f3f'; g.strokeStyle = '#1d5a28'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(-w, yb); g.lineTo(w, yb); g.lineTo(0, yb - 24); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-w, yb);
+    for (let i = 0; i <= 6; i++) g.quadraticCurveTo(-w + (i - .5) * w / 3, yb + 3, -w + i * w / 3, yb);
+    g.lineTo(w * .6, yb - 4); g.lineTo(-w * .6, yb - 4); g.closePath(); g.fill();
+  });
+  const orn = [[-14, -14, '#e63946'], [10, -16, '#ffd43b'], [-3, -21, '#4dabf7'], [16, -12, '#f783ac'], [-9, -31, '#ffd43b'], [8, -33, '#e63946'], [0, -45, '#69db7c'], [-5, -52, '#4dabf7'], [5, -50, '#f783ac']];
+  orn.forEach(([ox, oy, cc], i) => { const on = (Math.floor(t * 3) + i) % 3 !== 0; g.fillStyle = on ? cc : 'rgba(255,255,255,.5)'; circ(g, ox, oy, 2.6); g.fill(); if (on) { g.fillStyle = 'rgba(255,255,255,.8)'; circ(g, ox - .8, oy - .8, .8); g.fill(); } });
+  g.fillStyle = '#ffd43b'; g.strokeStyle = '#b97a08'; g.lineWidth = 1.2; starPath(g, 0, -66, 7, 3, Math.sin(t * 2) * .1); g.fill(); g.stroke();
+  g.restore();
+}
+function drawSnowman(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 1.3; g.strokeStyle = '#8fa8bd';
+  g.fillStyle = 'rgba(20,30,40,.2)'; ell(g, 0, 0, 14, 4.5); g.fill();
+  g.fillStyle = '#ffffff'; [[0, -11, 12], [0, -28, 9], [0, -41, 6.5]].forEach(([cx, cy, r]) => { circ(g, cx, cy, r); g.fill(); g.stroke(); });
+  g.strokeStyle = '#6b4a2f'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-8, -29); g.lineTo(-18, -37); g.moveTo(8, -29); g.lineTo(18, -35); g.stroke();
+  g.fillStyle = '#d62839'; rr(g, -7.5, -36, 15, 3.5, 1.5); g.fill(); g.fillRect(2, -35, 3.5, 9);
+  g.fillStyle = '#1d2b3a'; circ(g, -2.3, -43, 1); g.fill(); circ(g, 2.3, -43, 1); g.fill(); [-30, -25, -16, -9].forEach(by => { circ(g, 0, by, 1.1); g.fill(); });
+  g.fillStyle = '#f37d1e'; g.beginPath(); g.moveTo(0, -41.5); g.lineTo(8, -40); g.lineTo(0, -39); g.closePath(); g.fill();
+  g.fillStyle = '#1d2b3a'; g.fillRect(-7.5, -47.5, 15, 2.2); rr(g, -5, -56, 10, 9, 1.5); g.fill(); g.fillStyle = '#d62839'; g.fillRect(-5, -50, 10, 2);
+  g.restore();
+}
+function drawDecor(g, d, t) { const x = (d.c + 0.5) * T, y = (d.r + 1) * T - 5; if (d.type === 'tree') drawTree(g, x, y, d.s, t); else drawSnowman(g, x, y, d.s); }
+// Snowfall over the screen (used in the game and on the main menu)
+const SNOW = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, v: 0.03 + Math.random() * 0.07, ph: Math.random() * 6 }));
+let snowLast = performance.now();
+function drawSnow(g, w, h, k) {
+  const now = performance.now(), dt = Math.min(0.05, (now - snowLast) / 1000); snowLast = now;
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  SNOW.forEach(f => { f.y += f.v * dt; f.x += Math.sin(now / 900 + f.ph) * 0.0005; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); } circ(g, f.x * w, f.y * h, f.r * k); g.fill(); });
+}
 const MS = 2; // pre-render scale for sharpness
 let mapCv = null;
 function baseFloor(ch) { return ({ T: 'a', G: 'a', D: 'c', L: 'f', S: 't' })[ch] || ch; }
@@ -779,12 +857,13 @@ function renderMap() {
   mapCv = document.createElement('canvas'); mapCv.width = W * MS; mapCv.height = H * MS;
   const g = mapCv.getContext('2d'); g.scale(MS, MS);
   // outside
-  g.fillStyle = '#d5e0ea'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#eef4f9'; g.fillRect(0, 0, W, H);
+  { const rs = mulberry32(7); g.fillStyle = 'rgba(160,190,215,.45)'; for (let i = 0; i < 900; i++) { circ(g, rs() * W, rs() * H, rs() * 1.6 + .4); g.fill(); } }
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
   for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   for (let y = 0; y <= H; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   // floors
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) floorTile(g, baseFloor(grid[r][c]), c * T, r * T, c, r);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) floorTile(g, baseFloor(UNDER[c + ',' + r] || grid[r][c]), c * T, r * T, c, r);
   drawPool(g); drawCourt(g); drawAtrium(g); drawFablabDecor(g); drawTheater(g);
   // furniture
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) furniture(g, grid[r][c], c * T, r * T, c, r);
@@ -909,8 +988,15 @@ function walls(g) {
     const x = c * T, y = r * T;
     g.fillStyle = '#8697a7'; g.fillRect(x, y, T, T);
     const below = tileAt(c, r + 1), above = tileAt(c, r - 1);
-    if (below !== '#' && below !== ' ') { g.fillStyle = '#4d5a67'; g.fillRect(x, y + T - 9, T, 9); }
-    if (above !== '#') { g.fillStyle = '#b2c0cc'; g.fillRect(x, y, T, 3); }
+    if (below !== '#' && below !== ' ') {
+      g.fillStyle = '#4d5a67'; g.fillRect(x, y + T - 9, T, 9);
+      // garland: green cable, bulbs, and a shiny bauble on every third tile
+      g.strokeStyle = '#1f6b34'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + T - 8); g.quadraticCurveTo(x + T / 2, y + T - 1, x + T, y + T - 8); g.stroke();
+      const cols = ['#ff4d4d', '#ffd43b', '#4dabf7', '#69db7c', '#f783ac'];
+      BULBS.push({ x: x + 8, y: y + T - 5.2, c: cols[(c * 2 + r) % 5] }, { x: x + 24, y: y + T - 5.2, c: cols[(c * 2 + r + 1) % 5] });
+      if ((c + r) % 3 === 0) { const bc = ['#e63946', '#2f6fd6', '#f2b134'][(c + r) % 3 ? 1 : (c % 3)]; g.fillStyle = '#c9c9c9'; g.fillRect(x + 14.5, y + T - 3.5, 3, 2); g.fillStyle = bc; circ(g, x + 16, y + T + 1.5, 4); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = .8; g.stroke(); g.fillStyle = 'rgba(255,255,255,.75)'; circ(g, x + 14.6, y + T + .2, 1.2); g.fill(); }
+    }
+    if (above !== '#') { g.fillStyle = '#f7fbff'; g.fillRect(x, y, T, 4); g.fillStyle = 'rgba(255,255,255,.9)'; ell(g, x + 9 + (c % 3) * 5, y + 4, 6, 2.2); g.fill(); }
   }
   g.fillStyle = '#bfe6f7'; for (let c = 2; c < 10; c++) g.fillRect(c * T + 3, 6, T - 6, 12); // pool windows
   g.fillStyle = '#2f6b3a'; g.fillRect(17 * T + 8, 30 * T + 8, 3.6 * T, 14); g.fillRect(1 * T + 8, 38 * T + 8, 5 * T, 14); // classroom boards
@@ -925,6 +1011,7 @@ function plaque(g, text, x, y, size) {
 /* ===== 7. Game logic ===== */
 let G = null;                 // state of the current run
 let screen = 'menu';
+let mode = store.get('mode', 'easy'); if (mode !== 'hard') mode = 'easy'; // easy = times tables, hard = fractions
 let heroKey = store.get('hero', 'david'); if (!HEROES[heroKey]) heroKey = 'david';
 
 function makeTeacher(d) {
@@ -1196,7 +1283,11 @@ function caught(t) {
 }
 
 // --- Homework!: times-table quiz ---
-function openQuiz(hw) {
+const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+const simp = (n, d) => { const k = gcd(n, d); return [n / k, d / k]; };
+const fracHTML = (n, d) => d === 1 ? `${n}` : `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+// Easy: times tables
+function makeEasy() {
   let a, b, guard = 0;
   do { a = rndi(2, 9); b = rndi(2, 9); } while (G.usedQ.has(a + 'x' + b) && guard++ < 30);
   G.usedQ.add(a + 'x' + b);
@@ -1204,14 +1295,38 @@ function openQuiz(hw) {
   const cands = shuffle([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), ans + 1, ans - 1, ans + 2, ans + 10, ans - 10, (a + 2) * b].filter(v => v > 0 && v !== ans));
   for (const v of cands) { if (set.size >= 4) break; set.add(v); }
   while (set.size < 4) set.add(ans + set.size * 3);
-  G.quiz = { hw, a, b, ans, opts: shuffle([...set]), t: 8, cheat: false, done: false };
+  return { kind: 'easy', a, b, expr: `${a} × ${b} = ?`, ans: String(ans), opts: shuffle([...set]).map(v => ({ k: String(v), html: String(v) })), time: 8 };
+}
+// Hard: multiply or divide two fractions; answer is simplified
+function makeHard() {
+  let a, b, c, d, op, key, guard = 0;
+  do {
+    b = rndi(2, 9); d = rndi(2, 9); a = rndi(1, b - 1); c = rndi(1, d - 1); op = Math.random() < 0.5 ? '×' : '÷';
+    key = `${a}/${b}${op}${c}/${d}`;
+  } while ((G.usedQ.has(key) || gcd(a, b) > 1 || gcd(c, d) > 1) && guard++ < 60);
+  G.usedQ.add(key);
+  const [n, m] = op === '×' ? simp(a * c, b * d) : simp(a * d, b * c);
+  const seen = [n / m], opts = [{ k: n + '/' + m, html: fracHTML(n, m) }];
+  const add = (x, y) => { if (opts.length >= 4 || x <= 0 || y <= 0) return; const [p, q] = simp(x, y); if (seen.some(v => Math.abs(v - p / q) < 1e-9)) return; seen.push(p / q); opts.push({ k: p + '/' + q, html: fracHTML(p, q) }); };
+  // typical mistakes make the wrong answers
+  const wrong = op === '×' ? [[a * d, b * c], [a + c, b + d], [m, n], [a * c, b + d], [n + 1, m], [n, m + 1]]
+                           : [[a * c, b * d], [b * c, a * d], [a + d, b + c], [n + 1, m], [n, m + 1], [a, b * c]];
+  shuffle(wrong).forEach(([x, y]) => add(x, y));
+  for (let e = 2; opts.length < 4 && e < 40; e++) add(n + e, m);
+  const steps = op === '×' ? [`${a}/${b} × ${c}/${d} = ${a * c}/${b * d}`] : [`${a}/${b} ÷ ${c}/${d} = ${a}/${b} × ${d}/${c}`, `= ${a * d}/${b * c}`];
+  return { kind: 'hard', a, b, c, d, op, expr: `${fracHTML(a, b)} ${op} ${fracHTML(c, d)} = ?`, ans: n + '/' + m, ansText: m === 1 ? String(n) : n + '/' + m, steps, opts: shuffle(opts), time: 15 };
+}
+function openQuiz(hw) {
+  const q = mode === 'hard' ? makeHard() : makeEasy();
+  G.quiz = { hw, ...q, t: q.time, cheat: false, done: false };
   G.hwSeen++;
   Snd.page();
-  $('qExpr').textContent = `${a} × ${b} = ?`;
-  $('qAns').innerHTML = G.quiz.opts.map((v, i) => `<button class="ans" data-v="${v}">${v}</button>`).join('');
-  $('qAns').querySelectorAll('.ans').forEach(btn => btn.addEventListener('pointerdown', e => { e.stopPropagation(); answerQuiz(+btn.dataset.v); }));
+  $('qExpr').innerHTML = q.expr; $('qExpr').classList.toggle('frac', q.kind === 'hard');
+  $('qSub').textContent = q.kind === 'hard' ? 'MATH • FRACTIONS' : 'MATH';
+  $('qAns').innerHTML = q.opts.map(o => `<button class="ans" data-k="${o.k}">${o.html}</button>`).join('');
+  $('qAns').querySelectorAll('.ans').forEach(btn => btn.addEventListener('pointerdown', e => { e.stopPropagation(); answerQuiz(btn.dataset.k); }));
   $('qNote').classList.remove('cheated'); $('cheatNote').classList.add('hidden'); $('cheatBtn').classList.remove('hidden');
-  $('qTime').textContent = '08 SEC'; $('qTimer').classList.remove('low');
+  $('qTime').textContent = String(q.time).padStart(2, '0') + ' SEC'; $('qTimer').classList.remove('low');
   $('quiz').classList.add('on'); cv.style.filter = 'saturate(.35) brightness(.82)';
   Input.reset();
 }
@@ -1224,21 +1339,28 @@ function quizTick(real) {
 function openCheat() {
   const q = G.quiz; if (!q || q.done) return;
   q.cheat = true; Snd.page();
-  let html = `<div class="cap">${q.a} TIMES TABLE</div>`;
-  const rows = [...new Set([1, 2, q.b - 1, q.b, q.b + 1].filter(i => i >= 1 && i <= 10))].sort((x, y) => x - y);
-  rows.forEach((i, k) => {
-    if (k && i - rows[k - 1] > 1) html += '<div>...</div>';
-    const line = `${q.a} × ${i} = ${q.a * i}`; html += i === q.b ? `<div><span class="hl">${line}!</span></div>` : `<div>${line}</div>`;
-  });
-  $('cheatNote').innerHTML = html; $('cheatNote').classList.remove('hidden'); $('qNote').classList.add('cheated'); $('cheatBtn').classList.add('hidden');
+  let html;
+  if (q.kind === 'hard') { // rule + worked steps for this exact problem
+    html = `<div class="cap">${q.op === '×' ? 'Fraction × fraction: top × top, bottom × bottom' : 'Dividing by a fraction = multiplying by it flipped'}</div>`;
+    q.steps.forEach(l => html += `<div>${l}</div>`);
+    html += `<div><span class="hl">= ${q.ansText}!</span></div>`;
+    if (q.ansText !== q.steps[q.steps.length - 1].split('= ').pop()) html += `<div class="cap">(simplify)</div>`;
+  } else {
+    html = `<div class="cap">${`${q.a} TIMES TABLE`}</div>`;
+    const rows = [...new Set([1, 2, q.b - 1, q.b, q.b + 1].filter(i => i >= 1 && i <= 10))].sort((x, y) => x - y);
+    rows.forEach((i, k) => {
+      if (k && i - rows[k - 1] > 1) html += '<div>...</div>';
+      const line = `${q.a} × ${i} = ${q.a * i}`; html += i === q.b ? `<div><span class="hl">${line}!</span></div>` : `<div>${line}</div>`;
+    });
+  }
+  $('cheatNote').innerHTML = html; $('cheatNote').classList.toggle('wide', q.kind === 'hard'); $('cheatNote').classList.remove('hidden'); $('qNote').classList.add('cheated'); $('cheatBtn').classList.add('hidden');
 }
-function answerQuiz(v) {
+function answerQuiz(k) {
   const q = G.quiz; if (!q || q.done) return;
-  q.done = true; const ok = v === q.ans;
+  q.done = true; const ok = k === q.ans;
   $('qAns').querySelectorAll('.ans').forEach(b => {
-    const bv = +b.dataset.v;
-    if (bv === q.ans) { b.classList.add('ok'); b.innerHTML = `${bv}<small>CORRECT!</small>`; }
-    else if (bv === v) b.classList.add('bad');
+    if (b.dataset.k === q.ans) { b.classList.add('ok'); b.innerHTML += '<small>CORRECT!</small>'; }
+    else if (b.dataset.k === k) b.classList.add('bad');
   });
   if (ok) Snd.correct(); else Snd.wrong();
   setTimeout(() => closeQuiz(ok), ok ? 650 : 900);
@@ -1267,7 +1389,7 @@ function endGame(kind) {
   const win = kind === 'win';
   Snd.bell(win ? 1.6 : 2.2);
   const itemsGot = G.items.filter(i => i.got).length;
-  const score = G.starsGot * 100 + G.solvedClean * 250 + G.solvedCheat * 80 + itemsGot * 300 +
+  const score = G.starsGot * 100 + G.solvedClean * (mode === 'hard' ? 500 : 250) + G.solvedCheat * 80 + itemsGot * 300 +
     (win ? 1500 + Math.ceil(G.time) * 25 + G.lives * 200 : 0);
   let rating, rStars;
   if (win) { if (G.starsGot >= 35 && G.wrong === 0 && G.solvedCheat === 0) { rating = 'SUPER SPRINTER!'; rStars = 3; } else if (G.starsGot >= 20) { rating = 'STAR STUDENT!'; rStars = 2; } else { rating = 'MADE IT!'; rStars = 1; } }
@@ -1276,7 +1398,7 @@ function endGame(kind) {
   const recs = store.get('records', []);
   const best = recs.length ? recs[0].score : 0;
   const d = new Date();
-  const rec = { name: HEROES[heroKey].name, score, stars: G.starsGot, win, date: String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'), id: Date.now() };
+  const rec = { name: HEROES[heroKey].name, mode, score, stars: G.starsGot, win, date: String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'), id: Date.now() };
   recs.push(rec); recs.sort((a, b) => b.score - a.score); store.set('records', recs.slice(0, 10));
   G.result = { kind, win, score, rating, rStars, itemsGot, isBest: score > best, recId: rec.id };
   setTimeout(() => showResult(), win ? 700 : 1100);
@@ -1316,6 +1438,7 @@ function render() {
   const vis = (x, y, m = 40) => x > cx - m && x < cx + vw + m && y > cy - m && y < cy + vh + m;
 
   // highlight the quiet zone the player is in
+  { const tw = Math.floor(t * 3); BULBS.forEach((b, i) => { if (!vis(b.x, b.y, 8)) return; const on = (i + tw) % 3 !== 0; if (on) { ctx.fillStyle = b.c + '55'; circ(ctx, b.x, b.y, 4.5); ctx.fill(); } ctx.fillStyle = on ? b.c : '#5b6670'; circ(ctx, b.x, b.y, 2.3); ctx.fill(); }); }
   QUIET.forEach(q => { if (p.inQuiet && inRect(p.x, p.y, q)) { ctx.fillStyle = `rgba(120,230,120,${0.15 + Math.sin(t * 5) * 0.08})`; rr(ctx, q.x + 3, q.y + 3, q.pw - 6, q.ph - 6, 9); ctx.fill(); } });
   // finish: Your class
   drawFinish(t);
@@ -1336,6 +1459,7 @@ function render() {
   // characters sorted by Y for correct overlap
   const ents = G.teachers.map(tt => ({ y: tt.y, f: () => drawTeacher(tt, t) }));
   ents.push({ y: p.y, f: () => drawPlayer(t) });
+  DECOR.forEach(d => { const dy = (d.r + 1) * T - 5; if (vis((d.c + .5) * T, dy - 30, 90)) ents.push({ y: dy - 8, f: () => drawDecor(ctx, d, t) }); });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
   // particles and floating text
   G.particles.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.color; circ(ctx, q.x, q.y, q.size); ctx.fill(); });
@@ -1351,6 +1475,7 @@ function render() {
     gr.addColorStop(0, 'rgba(230,57,70,0)'); gr.addColorStop(1, `rgba(230,57,70,${a})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
   }
   if (p.hidden > 0) { const gr = ctx.createRadialGradient(CW / 2, CH / 2, CH * 0.3, CW / 2, CH / 2, CH * 0.75); gr.addColorStop(0, 'rgba(60,180,80,0)'); gr.addColorStop(1, 'rgba(60,180,80,.25)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH); }
+  drawSnow(ctx, CW, CH, 1);
   drawJoystick();
   if (G.countdown > 0) {
     const n = Math.ceil(G.countdown), txt = n > 0 ? String(n) : 'GO!', k = 1 + (G.countdown % 1) * 0.4;
@@ -1485,7 +1610,7 @@ const Input = {
 const KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
 window.addEventListener('keydown', e => {
   if (screen !== 'game' || !G) return;
-  if (G.quiz) { const n = +e.key; if (n >= 1 && n <= 4 && !G.quiz.done) answerQuiz(G.quiz.opts[n - 1]); if (e.key === 'h' || e.key === 'H') openCheat(); return; }
+  if (G.quiz) { const n = +e.key; if (n >= 1 && n <= 4 && !G.quiz.done) answerQuiz(G.quiz.opts[n - 1].k); if (e.key === 'h' || e.key === 'H') openCheat(); return; }
   if (KEYMAP[e.code]) { Input.keys.add(KEYMAP[e.code]); e.preventDefault(); }
   if (e.code === 'Space') { Input.dashReq = { x: 0, y: 0 }; e.preventDefault(); }
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
@@ -1560,6 +1685,7 @@ function bestScore() { const r = store.get('records', []); return r.length ? r[0
 function updateBest() { const b = bestScore(); $('menuBestVal').textContent = b; $('briefBest').textContent = b; $('menuBest').classList.toggle('hidden', !b); }
 function startGame() {
   Snd.init(); newGame(); Input.reset(); show('game');
+  $('hTab').textContent = 'HTA ESCAPE • ' + (mode === 'hard' ? 'HARD' : 'EASY');
   $('dashBtn').classList.toggle('hidden', !(Input.touchSeen || matchMedia('(pointer:coarse)').matches));
 }
 
@@ -1574,7 +1700,7 @@ function drawMenuScene(dt) {
   const by = h * 0.62, wingH = h * 0.26;
   const wing = (x0, x1, top, persp) => {
     g.fillStyle = '#efe9dc'; g.beginPath(); g.moveTo(x0, by); g.lineTo(x0, by - wingH * persp[0]); g.lineTo(x1, by - wingH * persp[1]); g.lineTo(x1, by); g.closePath(); g.fill();
-    g.strokeStyle = '#d9b46a'; g.lineWidth = w * 0.006; g.beginPath(); g.moveTo(x0, by - wingH * persp[0]); g.lineTo(x1, by - wingH * persp[1]); g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.016; g.beginPath(); g.moveTo(x0, by - wingH * persp[0]); g.lineTo(x1, by - wingH * persp[1]); g.stroke();
     for (let row = 0; row < 3; row++) for (let k = 0; k < 4; k++) {
       const fx = x0 + (x1 - x0) * (0.1 + k * 0.22), ph = lerp(persp[0], persp[1], 0.1 + k * 0.22);
       const fy = by - wingH * ph * (0.85 - row * 0.28), ww = (x1 - x0) * 0.14, hh = wingH * ph * 0.17;
@@ -1589,10 +1715,16 @@ function drawMenuScene(dt) {
   g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = w * 0.004; for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(gx0 + (gx1 - gx0) * k / 6, gTop); g.lineTo(gx0 + (gx1 - gx0) * k / 6, by); g.stroke(); }
   for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(gx0, gTop + (by - gTop) * k / 4); g.lineTo(gx1, gTop + (by - gTop) * k / 4); g.stroke(); }
   // grass
-  const grass = g.createLinearGradient(0, by, 0, h); grass.addColorStop(0, '#8fd16a'); grass.addColorStop(1, '#3f9a3a'); g.fillStyle = grass; g.fillRect(0, by, w, h - by);
+  { // garland across the glass atrium
+    const n = 16; g.strokeStyle = '#1f6b34'; g.lineWidth = w * 0.004; g.beginPath();
+    for (let i = 0; i <= n; i++) { const gx = gx0 + (gx1 - gx0) * i / n, gy = gTop + h * 0.012 + Math.sin(i / n * Math.PI * 4) * h * 0.006; i ? g.lineTo(gx, gy) : g.moveTo(gx, gy); }
+    g.stroke(); const cols = ['#ff4d4d', '#ffd43b', '#4dabf7', '#69db7c', '#f783ac'], tw = Math.floor(t * 3);
+    for (let i = 0; i <= n; i++) { const gx = gx0 + (gx1 - gx0) * i / n, gy = gTop + h * 0.012 + Math.sin(i / n * Math.PI * 4) * h * 0.006; g.fillStyle = (i + tw) % 3 ? cols[i % 5] : '#7d8a96'; circ(g, gx, gy + w * 0.006, w * 0.007); g.fill(); }
+  }
+  const grass = g.createLinearGradient(0, by, 0, h); grass.addColorStop(0, '#f6faff'); grass.addColorStop(1, '#cfe0ef'); g.fillStyle = grass; g.fillRect(0, by, w, h - by);
   g.fillStyle = 'rgba(255,255,255,.08)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(w * (k / 5), by + h * 0.12 + (k % 2) * h * 0.05, w * 0.2, h * 0.02, 0, 0, Math.PI * 2); g.fill(); }
   // tree on the left
-  g.fillStyle = '#7a5230'; g.fillRect(w * 0.04, by - h * 0.1, w * 0.02, h * 0.1); g.fillStyle = '#5bb04a'; circ(g, w * 0.05, by - h * 0.13, w * 0.07); g.fill();
+  drawTree(g, w * 0.06, by + h * 0.02, h * 0.15 / 70, t); drawSnowman(g, w * 0.94, by + h * 0.05, h * 0.07 / 56);
   // characters
   const S = h * 0.15 / 44, fy = h * 0.655;
   const fig = (look, x, y, s, ph, face) => { g.save(); g.translate(x, y + Math.sin(t * 7 + ph) * s * 1.2); g.scale(s, s); drawPerson(g, look, { t: t + ph, moving: true, face, happy: true }); g.restore(); };
@@ -1600,12 +1732,13 @@ function drawMenuScene(dt) {
   fig(LOOKS.anna, w * 0.66, fy - h * 0.02, S * 0.88, 2.2, -1);
   fig(LOOKS.aigerim, w * 0.86, fy - h * 0.012, S * 0.95, 0.4, -1);
   fig(LOOKS[heroKey], w * 0.4, fy + h * 0.01, S * 1.15, 0, 1);
+  drawSnow(g, w, h, DPR);
 }
 function renderHeroes() {
   const box = $('heroList'); box.innerHTML = '';
   Object.entries(HEROES).forEach(([k, h]) => {
     const card = document.createElement('div'); card.className = 'card hero-card' + (k === heroKey ? ' sel' : '');
-    card.innerHTML = `<canvas></canvas><div><b>${h.name}</b><span>${h.desc}<br>HTA hoodie • green &amp; orange</span></div>`;
+    card.innerHTML = `<canvas></canvas><div><b>${h.name}</b><span>${h.desc}</span></div>`;
     box.appendChild(card);
     const c = card.querySelector('canvas'); c.width = c.clientWidth * DPR || 180; c.height = c.clientHeight * DPR || 210;
     const g = c.getContext('2d'); g.translate(c.width / 2, c.height * 0.93); const s = c.height / 50; g.scale(s, s); drawPerson(g, LOOKS[k], { t: 0, face: 1, pose: k === heroKey ? 'cheer' : 'run', happy: true });
@@ -1617,7 +1750,7 @@ function renderRecords() {
   if (!recs.length) { box.innerHTML = '<div class="rec-empty">Nothing here yet. Play your first run!</div>'; return; }
   const lastId = G && G.result ? G.result.recId : null;
   box.innerHTML = `<table class="rec-table"><tr><th>#</th><th>HERO</th><th>SCORE</th><th>STARS</th><th></th></tr>${recs.map((r, i) =>
-    `<tr class="${r.id === lastId ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.score}</td><td>${r.stars}</td><td>${r.win ? 'made it' : r.date}</td></tr>`).join('')}</table>`;
+    `<tr class="${r.id === lastId ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.score}</td><td>${r.stars}</td><td>${(r.mode === 'hard' ? 'hard' : 'easy') + (r.win ? ' • made it' : '')}</td></tr>`).join('')}</table>`;
 }
 // Briefing: the whole map with markers
 function drawBrief() {
@@ -1628,6 +1761,7 @@ function drawBrief() {
   g.drawImage(mapCv, ox, oy, W * k, H * k);
   g.setTransform(k, 0, 0, k, ox, oy);
   ITEM_DEFS.forEach(d => { const p = tc(d.c, d.r); g.fillStyle = 'rgba(127,224,255,.6)'; circ(g, p.x, p.y, 22); g.fill(); drawItem(g, d.key, p.x, p.y, 1.4); });
+  DECOR.forEach(d => drawDecor(g, d, 0));
   HW_DEFS.forEach(d => { g.fillStyle = 'rgba(255,140,26,.85)'; rr(g, d.c * T + 3, d.r * T + 4, d.w * T - 6, d.h * T - 8, 4); g.fill(); });
   TEACHER_DEFS.forEach(d => { const p = tc(...d.start); g.save(); g.translate(p.x, p.y + 10); g.scale(1.3, 1.3); drawPerson(g, LOOKS[d.id], { face: 1 }); g.restore(); label(g, d.name, p.x, p.y + 22, 13, '#fff', d.color); });
   g.save(); g.translate(START.x, START.y + 10); g.scale(1.3, 1.3); drawPerson(g, LOOKS[heroKey], { face: 1, happy: true }); g.restore();
@@ -1650,6 +1784,7 @@ function showResult() {
     ['Time left:', `${ICONS.clock} ${R.win ? fmtTime(G.time) : '00:00'}`],
     ['Forgotten items:', `${R.itemsGot} / ${ITEM_DEFS.length}`],
     ['Homework solved:', `${solved} / ${G.hwSeen}${solved && !G.solvedCheat && !G.wrong ? ' (no cheat sheets!)' : G.solvedCheat ? ` (cheat sheets: ${G.solvedCheat})` : ''}`],
+    ['Mode:', mode === 'hard' ? 'Hard (fractions)' : 'Easy (times tables)'],
     ['Rating:', `${R.rating} ${st(R.rStars)}`],
     ['Score:', `${R.score}${R.isBest ? ' <span class="res-new">New record!</span>' : ''}`]
   ];
@@ -1693,6 +1828,9 @@ on('recBack', () => show(recReturn));
 on('recReset', e => { const b = $('recReset'); if (b.dataset.sure) { store.set('records', []); delete b.dataset.sure; b.textContent = 'RESET'; renderRecords(); updateBest(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'RESET'; }, 2500); } });
 on('btnHelp', () => show('help'));
 on('helpBack', () => show('menu'));
+function syncModes() { document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.m === mode)); }
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; store.set('mode', mode); Snd.init(); Snd.click(); syncModes(); }));
+syncModes();
 on('btnStart', startGame);
 on('btnAgain', startGame);
 on('btnMenu2', () => show('menu'));
