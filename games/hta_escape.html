@@ -299,7 +299,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
       </div>
       <div class="menu-foot">
         <button class="icon-btn" id="btnSound" aria-label="Звук"><span class="ic" data-ic="soundOn"></span></button>
-        <span>ДЛЯ ДРУЗЕЙ ДАВИДА • ВЕРСИЯ 2.0 • HTML5</span>
+        <span>ДЛЯ ДРУЗЕЙ ДАВИДА • ВЕРСИЯ 2.1 • HTML5</span>
         <button class="icon-btn" id="btnHelp" aria-label="Правила"><span class="ic" data-ic="help"></span></button>
       </div>
     </div>
@@ -330,7 +330,7 @@ button{font-family:var(--font);cursor:pointer;border:none;outline:none}
       <h3>Цель</h3>
       У тебя <b>90 секунд</b> до звонка. Найди 5 забытых вещей — <b>очки</b> (бассейн), <b>кроссовки</b> (баскетбольный зал), <b>планшет</b> (Fablab), <b>макарошки</b> (Атриум), <b>микрофон</b> (сцена Театра) — и добеги до флага <b>«Твой класс»</b> справа внизу. Собирай звёзды — это очки.
       <h3>Режим «Улица»</h3>
-      Двор школы зимой. Найди 7 вещей — снежок, палку, большой лёд, телефон охранника, робота-снегоуборщика из Fablab, новогодний подарок и мешок Деда Мороза — и беги к стеклянному входу. В сугробе идёшь в 2 раза медленнее, зато за тобой туда не полезут. Деревянные навесы — это укрытия, как зоны тишины. Охранник бегает быстро, но скользит на поворотах.
+      Двор школы зимой. Найди 7 вещей — снежок, палку, большой лёд, телефон охранника, робота-снегоуборщика из Fablab, новогодний подарок и мешок Деда Мороза — и беги к стеклянному входу. В сугробе идёшь в 2 раза медленнее, зато за тобой туда не полезут. Деревянная пергола — это укрытие, как зона тишины. Охранник бегает быстро, но скользит на поворотах.
       <h3>Бассейн</h3>
       Можно плавать! В воде ты в <b>2 раза медленнее</b>, зато учителя за тобой в воду не полезут.
       <h3>Управление</h3>
@@ -459,7 +459,7 @@ const EN = {
  "ВЫБОР ГЕРОЯ": "CHOOSE HERO",
  "РЕКОРДЫ": "HIGH SCORES",
  "Звук": "Sound",
- "ДЛЯ ДРУЗЕЙ ДАВИДА • ВЕРСИЯ 2.0 • HTML5": "FOR DAVID'S FRIENDS • VERSION 2.0 • HTML5",
+ "ДЛЯ ДРУЗЕЙ ДАВИДА • ВЕРСИЯ 2.1 • HTML5": "FOR DAVID'S FRIENDS • VERSION 2.1 • HTML5",
  "Правила": "Rules",
  "ГОТОВО": "DONE",
  "ТАБЛИЦА РЕКОРДОВ": "HIGH SCORES",
@@ -542,7 +542,7 @@ const EN = {
  "ШКОЛА": "SCHOOL",
  "7 предметов": "7 items",
  "Режим «Улица»": "“Outside” mode",
- "Двор школы зимой. Найди 7 вещей — снежок, палку, большой лёд, телефон охранника, робота-снегоуборщика из Fablab, новогодний подарок и мешок Деда Мороза — и беги к стеклянному входу. В сугробе идёшь в 2 раза медленнее, зато за тобой туда не полезут. Деревянные навесы — это укрытия, как зоны тишины. Охранник бегает быстро, но скользит на поворотах.": "The school yard in winter. Find 7 items — a snowball, a stick, big ice, the guard's phone, the Fablab snow robot, a New Year gift and Santa's sack — and run to the glass entrance. Deep snow makes you 2× slower, but nobody follows you there. The wooden canopies are hideouts, just like quiet zones. The guard is fast but slides on corners."
+ "Двор школы зимой. Найди 7 вещей — снежок, палку, большой лёд, телефон охранника, робота-снегоуборщика из Fablab, новогодний подарок и мешок Деда Мороза — и беги к стеклянному входу. В сугробе идёшь в 2 раза медленнее, зато за тобой туда не полезут. Деревянная пергола — это укрытие, как зона тишины. Охранник бегает быстро, но скользит на поворотах.": "The school yard in winter. Find 7 items — a snowball, a stick, big ice, the guard's phone, the Fablab snow robot, a New Year gift and Santa's sack — and run to the glass entrance. Deep snow makes you 2× slower, but nobody follows you there. The wooden pergola is a hideout, just like a quiet zone. The guard is fast but slides on corners."
 };
 const TNODES = [];
 function collectTexts() {
@@ -702,7 +702,6 @@ const MAP_STR = [
   '#cccccc#...#....#cccccccccc#',
   '############gggg############'  // 45 Главный вход
 ];
-const COLS = 28, ROWS = MAP_STR.length, W = COLS * T, H = ROWS * T;
 // New Year: Christmas trees (X) and snowmen (M) placed on top of the floor plan
 const SCHOOL_DECOR = [
   { type: 'tree', c: 7, r: 24, h: 2, s: 1.35 },   // big tree in the Atrium
@@ -719,7 +718,11 @@ const TSOLID = new Set([...SOLID, 'w', 'n']);                                 //
 const SIGHT_BLOCK = new Set(['#', ' ', 'g', 'B']);
 const tileAt = (c, r) => (c < 0 || r < 0 || c >= COLS || r >= ROWS) ? ' ' : grid[r][c];
 const walk = (c, r) => !TSOLID.has(tileAt(c, r));
-const solidAt = (x, y) => SOLID.has(tileAt(Math.floor(x / T), Math.floor(y / T)));
+const solidAt = (x, y) => {
+  const ch = tileAt(Math.floor(x / T), Math.floor(y / T));
+  if (place !== 'street') return SOLID.has(ch);
+  return (ch !== 'B' && ch !== 'P' && SOLID.has(ch)) || inSchool(x / T, y / T) || inBed(x / T, y / T); // точные контуры: скосы, клумба, ёлка
+};
 const tSolidAt = (x, y) => TSOLID.has(tileAt(Math.floor(x / T), Math.floor(y / T)));
 const tc = (c, r) => ({ x: (c + 0.5) * T, y: (r + 0.5) * T }); // центр клетки
 
@@ -789,113 +792,88 @@ const SCHOOL_TEACHERS = [
     vPatrol: 80, vChase: 165, range: 280, cone: 1.25 }
 ];
 
-/* ===== 4б. Уровень «Улица»: двор школы зимой =====
-   B  корпус (стена)   .  плитка   a  утоптанный снег   n  сугроб (в 2 раза медленнее, учителя не лезут)
-   P  клумба с деревянным бортиком   F  забор   g  ворота
+/* ===== 4б. Уровень «Улица»: двор школы зимой по схеме =====
+   Координаты в клетках, сняты со схемы (37,5 px схемы = 1 клетка; сверху добавлены 4 ряда под стеклянный фасад).
+   B  школа   P  клумба и ёлка   .  плитка   a  утоптанный снег   n  сугроб (в 2 раза медленнее, учителя не лезут)
+   F  забор   g  ворота
 */
-const STREET_MAP = [
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB', // 0  левый корпус | стеклянный вход | правый корпус
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB', // 5
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-  'BBBBBBBBB..........BBBBBBBBB', // 8  крыльцо
-  'BBBBBBBBB..........BBBBBBBBB',
-  'F..........................F', // 10 площадь
-  'F..........................F',
-  'F..PPPPP............PPPPP..F',
-  'F..PPPPP............PPPPP..F',
-  'F..........................F',
-  'F..aaaaaaa...PP..aaaaaaaa..F', // 15
-  'F..aaaaaaa...PP..aaaaaaaa..F',
-  'F..aaaaaaa...PP..nnnaaaaa..F',
-  'F..BBBBBBBB..PP..nnnaaaaa..F', // 18 средний левый корпус
-  'F..BBBBBBBB......nnnaaaaa..F',
-  'F..BBBBBBBB......nnnaaaaa..F', // 20
-  'F..BBBBBBBB......aaaaaaaa..F',
-  'F..BBBBBBBB......aaaaaaaa..F',
-  'F..BBBBBBBB......aaaaaaaa..F',
-  'F..BBBBBBBB......aaaaaaaa..F',
-  'F..BBBBBBBB................F', // 25
-  'F..aaaaaaaa..PP..BBBBBBBB..F', // 26 средний правый корпус
-  'F..aaaaaaaa..PP..BBBBBBBB..F',
-  'F..aaaaaannn.PP..BBBBBBBB..F',
-  'F..aaaaaannn.PP..BBBBBBBB..F',
-  'F..aaaaaannn.....BBBBBBBB..F', // 30
-  'F..aaaaaannn.....BBBBBBBB..F',
-  'F..aaaaaaaa......BBBBBBBB..F',
-  'F..aaaaaaaa......BBBBBBBB..F',
-  'F..........................F',
-  'F..........................F', // 35
-  'F..........................F',
-  'F.aaaaaaaaa......aaaaaaaaa.F',
-  'F.aaaaaaaPP......aaaaaaaaa.F',
-  'F.annnnnaPP......aaaaaaaaa.F',
-  'F.annnnnaPP......aaaaaaaaa.F', // 40
-  'F.annnnnaaa......aaaaaaaaa.F',
-  'F.annnnnaaa.......BBaannna.F', // 42 будка охраны
-  'F.aaaaaaaaa.......BBaannna.F',
-  'F..........................F',
-  'FFFFFFFFFFFFggggFFFFFFFFFFFF'  // 45 ворота
-];
+const S_COLS = 44, S_ROWS = 36;
+const WING_L = [[0, 0], [14.2, 0], [14.2, 6], [12.3, 16], [0, 16]];
+const WING_R = [[27.6, 0], [44, 0], [44, 20], [29.7, 20], [27.6, 6]];
+const S_GLASS = [[14.2, 0], [27.6, 0], [27.6, 6], [14.2, 6]];
+const S_BED = [[20.85, 8.5], [21.3, 9.3], [21.5, 11.2], [21.35, 13.6], [20.85, 16], [20.2, 18.5], [19.65, 20.1], [19, 21], [18.6, 20.3], [18.2, 18.1], [17.85, 15.5], [17.85, 13.9], [18.05, 12.5], [18.7, 10.7], [19.8, 9.2]];
+const S_TREE = { x: 20.27, y: 29.9, r: 1.55 };
+const S_DRIFTS = [{ x: 6.2, y: 31.2, a: 4.28, b: 2, rot: 0.7 }, { x: 35.6, y: 31.6, a: 7.3, b: 2.6, rot: 0 }];
+const inPoly = (P, x, y) => { let f = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) f = !f; } return f; };
+const inSchool = (x, y) => inPoly(WING_L, x, y) || inPoly(WING_R, x, y) || inPoly(S_GLASS, x, y);
+const inBed = (x, y) => inPoly(S_BED, x, y) || Math.hypot(x - S_TREE.x, y - S_TREE.y) < S_TREE.r;
+const inDrift = (x, y) => S_DRIFTS.some(d => { const dx = x - d.x, dy = y - d.y, c = Math.cos(d.rot), s = Math.sin(d.rot); return ((dx * c + dy * s) / d.a) ** 2 + ((dy * c - dx * s) / d.b) ** 2 < 1; });
+function buildStreetMap() {
+  const cover = (f, c, r) => { let n = 0; for (let i = 0; i < 16; i++) if (f(c + (i % 4 + .5) / 4, r + ((i >> 2) + .5) / 4)) n++; return n / 16; };
+  return Array.from({ length: S_ROWS }, (_, r) => Array.from({ length: S_COLS }, (_, c) => {
+    if (cover(inSchool, c, r) >= .5) return 'B';
+    if (r === S_ROWS - 1) return c >= 20 && c < 24 ? 'g' : 'F';
+    if (c === 0 || c === S_COLS - 1) return 'F';
+    if (cover(inBed, c, r) >= .5) return 'P';
+    if (inDrift(c + .5, r + .5)) return 'n';
+    return (c <= 11 && r >= 18) || (c <= 13 && r >= 27) || (c >= 28 && r >= 27) || (c >= 33 && r >= 23) ? 'a' : '.';
+  }).join(''));
+}
+const STREET_MAP = buildStreetMap();
+// free — только картинка: место уже занято клумбой или стволом ёлки
 const STREET_DECOR = [
-  { type: 'tree', c: 6, r: 16, s: 1.35 },                       // большая ёлка у левого корпуса
-  { type: 'tree', c: 11, r: 44, s: 0.9 }, { type: 'tree', c: 17, r: 10, s: 0.85 }, { type: 'tree', c: 10, r: 10, s: 0.85 },
-  { type: 'fir', c: 4, r: 13, s: 1.15 }, { type: 'fir', c: 22, r: 13, s: 1.2 }, { type: 'fir', c: 9, r: 40, s: 1 }, { type: 'fir', c: 24, r: 37, s: 1.05 },
-  { type: 'birch', c: 6, r: 13, s: 1 }, { type: 'birch', c: 20, r: 13, s: 0.95 }, { type: 'birch', c: 24, r: 13, s: 1 },
-  { type: 'birch', c: 13, r: 17, s: 1.05 }, { type: 'birch', c: 14, r: 28, s: 1.05 },
-  ...[4, 6, 8].map(c => ({ type: 'cypress', c, r: 26, s: 1 })), ...[18, 20, 23].map(c => ({ type: 'cypress', c, r: 34, s: 1 })),
-  ...[[10, 14], [17, 14], [11, 25], [16, 25], [11, 36], [16, 36]].map(([c, r]) => ({ type: 'lamp', c, r, s: 1 })),
-  { type: 'snowman', c: 20, r: 16, s: 1 }, { type: 'snowman', c: 9, r: 33, s: 0.9 }, { type: 'snowman', c: 25, r: 41, s: 0.95 }, { type: 'snowman', c: 2, r: 38, s: 0.95 },
-  { type: 'canopy', c: 3, r: 29, w: 5 }, { type: 'canopy', c: 20, r: 21, w: 5 }, { type: 'canopy', c: 19, r: 38, w: 4 }
+  { type: 'tree', c: S_TREE.x - .5, r: 30, s: 2.2, free: true },
+  { type: 'birch', c: 20.2, r: 9.8, s: 0.95, free: true }, { type: 'fir', c: 19.2, r: 12.3, s: 1, free: true }, { type: 'birch', c: 18.4, r: 15, s: 1.05, free: true }, { type: 'birch', c: 19.6, r: 16.3, s: 0.95, free: true }, { type: 'fir', c: 18.5, r: 18.6, s: 0.85, free: true },
+  ...[2, 5, 8].map(c => ({ type: 'cypress', c, r: 16, s: 1 })), ...[31, 35, 39].map(c => ({ type: 'cypress', c, r: 20, s: 1 })),
+  ...[[15, 8], [27, 9], [13, 20], [27, 21], [15, 30], [26, 30]].map(([c, r]) => ({ type: 'lamp', c, r, s: 1 })),
+  { type: 'snowman', c: 12, r: 28, s: 1 }, { type: 'snowman', c: 30, r: 28, s: 1 }, { type: 'snowman', c: 42, r: 26, s: 0.95 },
+  { type: 'canopy', c: 2, r: 20, w: 9 }                            // пергола
 ];
-const STREET_QUIET = [{ c: 3, r: 30, w: 5, h: 2 }, { c: 20, r: 22, w: 5, h: 2 }, { c: 19, r: 39, w: 4, h: 2 }];
+const STREET_QUIET = [{ c: 2, r: 21, w: 9, h: 3 }];               // под перголой
 const STREET_HW = [
-  { c: 11, r: 21, w: 6, h: 1 },  // главная дорожка, верх (обход через снег справа)
-  { c: 12, r: 31, w: 5, h: 1 },  // главная дорожка, низ (обход слева)
-  { c: 1, r: 21, w: 2, h: 1 },   // проход за левым корпусом
-  { c: 25, r: 28, w: 2, h: 1 }   // проход за правым корпусом
+  { c: 13, r: 12, w: 5, h: 1 },  // проход слева от клумбы (закрыт целиком)
+  { c: 22, r: 14, w: 4, h: 1 },  // проход справа от клумбы (можно обойти у стены)
+  { c: 11, r: 16, w: 1, h: 3 },  // к дорожке между школой и перголой (обход слева от перголы)
+  { c: 37, r: 21, w: 1, h: 3 }   // к углу за правым крылом (обход снизу)
 ];
 const STREET_ITEMS = [
-  { key: 'snowball', get name() { return tr('СНЕЖОК', 'SNOWBALL'); }, get short() { return tr('снежок', 'snowball'); }, c: 4, r: 41 },
-  { key: 'stick', get name() { return tr('ПАЛКА', 'STICK'); }, get short() { return tr('палка', 'stick'); }, c: 1, r: 33 },
-  { key: 'ice', get name() { return tr('БОЛЬШОЙ ЛЁД', 'BIG ICE'); }, get short() { return tr('большой лёд', 'big ice'); }, c: 26, r: 31 },
-  { key: 'phone', get name() { return tr('ТЕЛЕФОН ОХРАННИКА', "GUARD'S PHONE"); }, get short() { return tr('телефон', 'phone'); }, c: 21, r: 43 },
-  { key: 'robot', get name() { return tr('РОБОТ-СНЕГОУБОРЩИК', 'SNOW ROBOT'); }, get short() { return tr('робот', 'robot'); }, c: 23, r: 17 },
-  { key: 'gift', get name() { return tr('НОВОГОДНИЙ ПОДАРОК', 'NEW YEAR GIFT'); }, get short() { return tr('подарок', 'gift'); }, c: 8, r: 16 },
-  { key: 'bag', get name() { return tr('МЕШОК ДЕДА МОРОЗА', "SANTA'S SACK"); }, get short() { return tr('мешок', 'sack'); }, c: 26, r: 11 }
+  { key: 'snowball', get name() { return tr('СНЕЖОК', 'SNOWBALL'); }, get short() { return tr('снежок', 'snowball'); }, c: 5, r: 30 },
+  { key: 'stick', get name() { return tr('ПАЛКА', 'STICK'); }, get short() { return tr('палка', 'stick'); }, c: 4, r: 18 },
+  { key: 'ice', get name() { return tr('БОЛЬШОЙ ЛЁД', 'BIG ICE'); }, get short() { return tr('большой лёд', 'big ice'); }, c: 37, r: 31 },
+  { key: 'phone', get name() { return tr('ТЕЛЕФОН ОХРАННИКА', "GUARD'S PHONE"); }, get short() { return tr('телефон', 'phone'); }, c: 41, r: 22 },
+  { key: 'robot', get name() { return tr('РОБОТ-СНЕГОУБОРЩИК', 'SNOW ROBOT'); }, get short() { return tr('робот', 'robot'); }, c: 16, r: 9 },
+  { key: 'gift', get name() { return tr('НОВОГОДНИЙ ПОДАРОК', 'NEW YEAR GIFT'); }, get short() { return tr('подарок', 'gift'); }, c: 23, r: 30 },
+  { key: 'bag', get name() { return tr('МЕШОК ДЕДА МОРОЗА', "SANTA'S SACK"); }, get short() { return tr('мешок', 'sack'); }, c: 26, r: 8 }
 ];
 const STREET_PUS = [
-  { type: 'energy', c: 9, r: 27 }, { type: 'energy', c: 22, r: 35 },
-  { type: 'shield', c: 1, r: 18 }, { type: 'shield', c: 25, r: 24 },
-  { type: 'clock', c: 1, r: 11 }, { type: 'clock', c: 7, r: 44 }
+  { type: 'energy', c: 12, r: 24 }, { type: 'energy', c: 33, r: 25 },
+  { type: 'shield', c: 24, r: 18 }, { type: 'shield', c: 1, r: 26 },
+  { type: 'clock', c: 14, r: 15 }, { type: 'clock', c: 41, r: 34 }
 ];
 const STREET_TEACHERS = [
-  { id: 'guard', get name() { return tr('Охранник', 'Guard'); }, color: '#2f5fa8', start: [12, 12], wi: 1,
-    patrol: [[12, 11], [12, 26], [12, 35], [22, 35], [15, 35], [15, 20]],
-    vPatrol: 105, vChase: 200, range: 230, cone: 0.95, turnPenalty: true },
-  { id: 'anna', name: 'Mrs. Anna', color: '#e0559a', start: [19, 10], wi: 0,
-    patrol: [[4, 10], [4, 14], [12, 14], [23, 14], [22, 24], [18, 23], [18, 10]],
+  { id: 'guard', get name() { return tr('Охранник', 'Guard'); }, color: '#2f5fa8', start: [24, 9], wi: 1,
+    patrol: [[24, 7], [24, 18], [16, 24], [24, 25], [31, 24], [24, 20]],
+    vPatrol: 105, vChase: 195, range: 230, cone: 0.95, turnPenalty: true },
+  { id: 'anna', name: 'Mrs. Anna', color: '#e0559a', start: [34, 24], wi: 0,
+    patrol: [[40, 25], [29, 25], [28, 33], [26, 27], [34, 27]],
     vPatrol: 85, vChase: 160, range: 220, cone: 1.0, dropsHomework: true },
-  { id: 'aigerim', name: 'Mrs. Aigerim', color: '#2a9d8f', start: [5, 35], wi: 0,
-    patrol: [[4, 28], [9, 27], [8, 35], [22, 36], [25, 35], [14, 38], [5, 37], [2, 35]],
-    vPatrol: 80, vChase: 165, range: 260, cone: 1.2 }
+  { id: 'aigerim', name: 'Mrs. Aigerim', color: '#2a9d8f', start: [12, 22], wi: 0,
+    patrol: [[14, 18], [12, 26], [2, 26], [13, 26], [15, 33], [14, 23]],
+    vPatrol: 80, vChase: 165, range: 250, cone: 1.2 }
 ];
 
 // --- Уровни и переключение ---
 const LEVELS = {
   school: { map: MAP_STR, decor: SCHOOL_DECOR, quiet: SCHOOL_QUIET, hw: SCHOOL_HW, items: SCHOOL_ITEMS, pus: SCHOOL_PUS, teachers: SCHOOL_TEACHERS, start: { x: 14 * T, y: 44.3 * T }, finish: tc(25, 43), starOn: '.asbftc' },
-  street: { map: STREET_MAP, decor: STREET_DECOR, quiet: STREET_QUIET, hw: STREET_HW, items: STREET_ITEMS, pus: STREET_PUS, teachers: STREET_TEACHERS, start: { x: 14 * T, y: 44.3 * T }, finish: { x: 14 * T, y: 8.9 * T }, starOn: '.a' }
+  street: { map: STREET_MAP, decor: STREET_DECOR, quiet: STREET_QUIET, hw: STREET_HW, items: STREET_ITEMS, pus: STREET_PUS, teachers: STREET_TEACHERS, start: { x: 22 * T, y: 34.2 * T }, finish: { x: 21 * T, y: 6.9 * T }, starOn: '.a' }
 };
 let place = store.get('place', 'school'); if (!LEVELS[place]) place = 'school';
-let grid, UNDER, DECOR, QUIET, HW_DEFS, ITEM_DEFS, PU_DEFS, TEACHER_DEFS, START, FINISH, STAR_ON;
+let COLS, ROWS, W, H, grid, UNDER, DECOR, QUIET, HW_DEFS, ITEM_DEFS, PU_DEFS, TEACHER_DEFS, START, FINISH, STAR_ON;
 function loadLevel() {
   const L = LEVELS[place];
+  ROWS = L.map.length; COLS = L.map[0].length; W = COLS * T; H = ROWS * T;
   grid = L.map.map(r => r.split('')); UNDER = {}; DECOR = L.decor;
-  DECOR.forEach(d => { const ch = d.type === 'snowman' ? 'M' : 'X'; for (let k = 0; k < (d.h || 1); k++) for (let j = 0; j < (d.w || 1); j++) { UNDER[(d.c + j) + ',' + (d.r - k)] = grid[d.r - k][d.c + j]; grid[d.r - k][d.c + j] = ch; } });
+  DECOR.forEach(d => { if (d.free) return; const ch = d.type === 'snowman' ? 'M' : 'X'; for (let k = 0; k < (d.h || 1); k++) for (let j = 0; j < (d.w || 1); j++) { UNDER[(d.c + j) + ',' + (d.r - k)] = grid[d.r - k][d.c + j]; grid[d.r - k][d.c + j] = ch; } });
   QUIET = L.quiet.map(q => ({ ...q, x: q.c * T, y: q.r * T, pw: q.w * T, ph: q.h * T }));
   HW_DEFS = L.hw; ITEM_DEFS = L.items; PU_DEFS = L.pus; TEACHER_DEFS = L.teachers; START = L.start; FINISH = L.finish; STAR_ON = L.starOn;
 }
@@ -1238,88 +1216,105 @@ function garland(g, x0, x1, y) { // гирлянда по краю крыши; �
   g.strokeStyle = '#1f6b34'; g.lineWidth = 1.6;
   for (let x = x0, i = 0; x + 32 <= x1 + 1; x += 32, i++) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 16, y + 9, x + 32, y); g.stroke(); BULBS.push({ x: x + 8, y: y + 4, c: cols[(i * 2) % 5] }, { x: x + 24, y: y + 4, c: cols[(i * 2 + 1) % 5] }); }
 }
-function building(g, c, r, w, h, seed, green) {
-  const x = c * T, y = r * T, W2 = w * T, H2 = h * T, fh = 4 * T, rs = mulberry32(seed + 50);
-  g.fillStyle = '#dfe8f0'; g.fillRect(x, y, W2, H2 - fh);
-  g.fillStyle = '#f6fafd'; g.fillRect(x + 6, y + 6, W2 - 12, H2 - fh - 8);
-  g.strokeStyle = '#c3d0dc'; g.lineWidth = 2; g.strokeRect(x + 6, y + 6, W2 - 12, H2 - fh - 8);
-  for (let i = 0; i < 3; i++) { const ax = x + 24 + rs() * (W2 - 80), ay = y + 14 + rs() * Math.max(4, H2 - fh - 50); g.fillStyle = '#aab6c1'; rr(g, ax, ay, 28, 18, 2); g.fill(); g.fillStyle = '#7d8a96'; circ(g, ax + 14, ay + 10, 6); g.fill(); g.fillStyle = '#fff'; rr(g, ax - 1, ay - 3, 30, 6, 3); g.fill(); }
-  facade(g, x, y + H2 - fh, W2, fh, seed, green);
-  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y + H2 - fh - 5); g.lineTo(x + W2, y + H2 - fh - 5); for (let xx = x + W2, i = 0; xx > x; xx -= 16, i++) g.quadraticCurveTo(xx - 8, y + H2 - fh + (i % 3 ? 7 : 11), xx - 16, y + H2 - fh + 2); g.closePath(); g.fill();
-  garland(g, x, x + W2, y + H2 - fh + 4);
+const tilePath = (g, P) => { g.beginPath(); P.forEach(([a, b]) => g.lineTo(a * T, b * T)); g.closePath(); };
+function wing(g, P, side, seed) { // крыло школы: крыша в снегу, скошенная стена во двор, фасад снизу
+  const bot = P[side > 0 ? 3 : 2][1], fTop = bot - 4, rs = mulberry32(seed + 50);
+  const [ax, ay] = side > 0 ? P[2] : P[4], [bx, by] = side > 0 ? P[3] : P[3], at = y => ax + (bx - ax) * (y - ay) / (by - ay); // линия скоса
+  g.save(); tilePath(g, P); g.clip();
+  g.fillStyle = '#f6fafd'; g.fillRect(0, 0, W, bot * T);
+  const x0 = side > 0 ? 0 : 29 * T, x1 = side > 0 ? 12.5 * T : W;
+  g.strokeStyle = '#d3dee8'; g.lineWidth = 1.5; for (let y = 50; y < fTop * T; y += 58) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = x0 + 20 + (i % 3) * (x1 - x0 - 90) / 2.4 + rs() * 24, y = 26 + (i / 3 | 0) * (fTop * T - 110) * .8 + rs() * 30; g.fillStyle = '#aab6c1'; rr(g, x, y, 30, 19, 2); g.fill(); g.fillStyle = '#7d8a96'; circ(g, x + 15, y + 11, 6.5); g.fill(); g.fillStyle = '#fff'; rr(g, x - 1, y - 3, 32, 6, 3); g.fill(); }
+  // стена вдоль скоса: белые панели, окна в жёлтых рамах
+  const d = -side * 1.15, q = (y, k) => [(at(y) + d * k) * T, y * T];
+  const quad = (y0, y1, k0, k1) => { g.beginPath(); [q(y0, k0), q(y0, k1), q(y1, k1), q(y1, k0)].forEach(p => g.lineTo(...p)); g.closePath(); };
+  quad(ay - 1, bot, 0, 1); g.fillStyle = '#e9e4d6'; g.fill();
+  for (let y = ay + .4, i = 0; y < fTop - .9; y += 1.75, i++) { quad(y, y + 1.15, .22, .8); g.fillStyle = i % 3 === 1 ? '#d8cf9a' : '#6f9db4'; g.fill(); g.strokeStyle = '#e0a02c'; g.lineWidth = 2.4; g.stroke(); }
+  g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(...q(ay - 1, 1)); g.lineTo(...q(fTop, 1)); g.stroke();
+  // фасад
+  const fx = side > 0 ? 0 : bx * T, fw = side > 0 ? bx * T : W - bx * T; g.fillStyle = '#f3eee2'; g.fillRect(0, fTop * T, W, 4 * T); facade(g, fx, fTop * T, fw, 4 * T, seed, true);
+  g.restore();
+  const ex = side > 0 ? 0 : (at(fTop) * T), ew = side > 0 ? at(fTop) * T : W - ex;
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(ex, fTop * T - 5); g.lineTo(ex + ew, fTop * T - 5); const n = Math.round(ew / 16), st = ew / n; for (let k = 0; k < n; k++) { const xx = ex + ew - k * st; g.quadraticCurveTo(xx - st / 2, fTop * T + (k % 3 ? 7 : 11), xx - st, fTop * T + 2); } g.closePath(); g.fill();
+  garland(g, ex, ex + ew, fTop * T + 4);
+  g.strokeStyle = '#8d99a5'; g.lineWidth = 1.5; tilePath(g, P); g.stroke();
 }
 function glassEntrance(g) { // стеклянный вход со скошенной крышей
-  const x = 9 * T, w = 10 * T, bot = 8 * T, yl = 74, yr = 22, top = xx => yl + (yr - yl) * (xx - x) / w;
-  g.fillStyle = '#e8f0f7'; g.fillRect(x, 0, w, bot);
+  const x = 14.2 * T, w = 13.4 * T, bot = 6 * T, yl = 58, yr = 18, top = xx => yl + (yr - yl) * (xx - x) / w;
+  g.fillStyle = '#f6fafd'; g.fillRect(x, 0, w, bot);
   g.save(); g.beginPath(); g.moveTo(x, yl); g.lineTo(x + w, yr); g.lineTo(x + w, bot); g.lineTo(x, bot); g.closePath(); g.clip();
   const gr = g.createLinearGradient(x, 0, x + w * .4, bot); gr.addColorStop(0, '#a8d5f5'); gr.addColorStop(.55, '#5f9fd4'); gr.addColorStop(1, '#2f5570'); g.fillStyle = gr; g.fillRect(x, 0, w, bot);
-  g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x + 40, bot); g.lineTo(x + 170, 0); g.lineTo(x + 215, 0); g.lineTo(x + 85, bot); g.fill();
-  g.fillStyle = 'rgba(255,225,150,.35)'; g.fillRect(x, bot - 88, w, 36);
-  g.strokeStyle = '#22303d'; g.lineWidth = 2.5; const xs = [0, 34, 78, 122, 198, 242, 286, 320];
-  g.beginPath(); xs.forEach(d => { g.moveTo(x + d, 0); g.lineTo(x + d, bot); }); xs.slice(0, -1).forEach((d, i) => { for (let yy = 40 + (i * 23) % 34; yy < bot - 60; yy += 38 + (i % 3) * 9) { g.moveTo(x + d, yy); g.lineTo(x + xs[i + 1], yy); } }); g.moveTo(x, bot - 88); g.lineTo(x + w, bot - 88); g.moveTo(x, bot - 52); g.lineTo(x + w, bot - 52); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.2)'; [[50, 45], [270, 26]].forEach(([a, b]) => { g.beginPath(); g.moveTo(x + a, bot); g.lineTo(x + a + 95, 0); g.lineTo(x + a + 95 + b, 0); g.lineTo(x + a + b, bot); g.fill(); });
+  g.fillStyle = 'rgba(255,225,150,.35)'; g.fillRect(x, bot - 80, w, 30);
+  g.strokeStyle = '#22303d'; g.lineWidth = 2.5; const xs = [0, 36, 82, 128, 208, 258, 304, 350, 392, w];
+  g.beginPath(); xs.forEach(d => { g.moveTo(x + d, 0); g.lineTo(x + d, bot); }); xs.slice(0, -1).forEach((d, i) => { for (let yy = 30 + (i * 23) % 34; yy < bot - 84; yy += 34 + (i % 3) * 9) { g.moveTo(x + d, yy); g.lineTo(x + xs[i + 1], yy); } }); [80, 50].forEach(k => { g.moveTo(x, bot - k); g.lineTo(x + w, bot - k); }); g.stroke();
   g.restore();
-  g.strokeStyle = '#efe7d2'; g.lineWidth = 11; g.beginPath(); g.moveTo(x, yl - 2); g.lineTo(x + w, yr - 2); g.stroke();
-  g.strokeStyle = '#3fae49'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, yl - 10); g.lineTo(x + w * .45, top(x + w * .45) - 10); g.stroke();
-  g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, yl - 14); g.lineTo(x + w, yr - 14); g.stroke();
-  const cols = ['#ff4d4d', '#ffd43b', '#4dabf7', '#69db7c', '#f783ac']; for (let i = 0; i < 16; i++) { const bx = x + 10 + i * 20; BULBS.push({ x: bx, y: top(bx) + 8, c: cols[i % 5] }); }
-  // двери: тёмные створки и открытая деревянная
-  const dx = 12 * T, dw = 4 * T, dy = bot - 48;
+  g.strokeStyle = '#efe7d2'; g.lineWidth = 10; g.beginPath(); g.moveTo(x, yl - 2); g.lineTo(x + w, yr - 2); g.stroke();
+  g.strokeStyle = '#3fae49'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, yl - 9); g.lineTo(x + w * .45, top(x + w * .45) - 9); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, yl - 13); g.lineTo(x + w, yr - 13); g.stroke();
+  const cols = ['#ff4d4d', '#ffd43b', '#4dabf7', '#69db7c', '#f783ac']; for (let i = 0; i < 21; i++) { const bx = x + 12 + i * 20; BULBS.push({ x: bx, y: top(bx) + 8, c: cols[i % 5] }); }
+  const dx = 19 * T, dw = 4 * T, dy = bot - 48; // двери: тёмные створки и открытая деревянная
   g.fillStyle = '#1b2630'; g.fillRect(dx, dy, dw, 48); g.fillStyle = 'rgba(255,214,130,.75)'; g.fillRect(dx + 50, dy + 5, 30, 43);
   g.fillStyle = 'rgba(150,200,225,.6)'; [[4, 20], [27, 20], [83, 18]].forEach(([a, b]) => g.fillRect(dx + a, dy + 5, b, 40));
   g.strokeStyle = '#d99a3c'; g.lineWidth = 4; g.strokeRect(dx + 105, dy + 3, 20, 44); g.fillStyle = 'rgba(190,225,240,.5)'; g.fillRect(dx + 107, dy + 5, 16, 40);
   g.fillStyle = '#eef4f9'; g.fillRect(dx - 14, dy - 8, dw + 28, 6); g.fillStyle = '#8b98a5'; g.fillRect(dx - 14, dy - 3, dw + 28, 3);
 }
-function planter(g, c, r, w, h) { // клумба: бетон, деревянный бортик-скамья, снег внутри
-  const x = c * T, y = r * T, w2 = w * T, h2 = h * T;
-  g.fillStyle = 'rgba(40,60,80,.22)'; rr(g, x + 1, y + 6, w2 - 2, h2 - 1, 13); g.fill();
-  g.fillStyle = '#b9bdc0'; rr(g, x + 2, y + 3, w2 - 4, h2 - 3, 12); g.fill();
-  g.fillStyle = '#e0913c'; rr(g, x + 2, y, w2 - 4, h2 - 7, 12); g.fill();
-  g.save(); rr(g, x + 2, y, w2 - 4, h2 - 7, 12); g.clip(); g.strokeStyle = 'rgba(120,65,15,.5)'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < w2; k += 6) { g.moveTo(x + k, y); g.lineTo(x + k, y + h2); } for (let k = 6; k < h2; k += 6) { g.moveTo(x, y + k); g.lineTo(x + 11, y + k); g.moveTo(x + w2 - 11, y + k); g.lineTo(x + w2, y + k); } g.stroke(); g.restore();
-  g.fillStyle = '#a9672a'; rr(g, x + 10, y + 8, w2 - 20, h2 - 23, 7); g.fill();
-  g.fillStyle = '#f8fbfe'; rr(g, x + 11, y + 10, w2 - 22, h2 - 25, 6); g.fill();
-  const rs = mulberry32(c * 31 + r); g.fillStyle = 'rgba(165,195,220,.5)'; for (let i = 0; i < w * h * 2; i++) { ell(g, x + 16 + rs() * (w2 - 32), y + 14 + rs() * (h2 - 34), 4 + rs() * 4, 1.6); g.fill(); }
-  g.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < w; i++) { ell(g, x + 14 + rs() * (w2 - 28), y + 3.5, 8, 2.4); g.fill(); }
+function smooth(g, P, k = 1, cx = 0, cy = 0) { // гладкий контур по точкам
+  const Q = P.map(([a, b]) => [(cx + (a - cx) * k) * T, (cy + (b - cy) * k) * T]), n = Q.length, mid = i => [(Q[i % n][0] + Q[(i + 1) % n][0]) / 2, (Q[i % n][1] + Q[(i + 1) % n][1]) / 2];
+  g.beginPath(); g.moveTo(...mid(0)); for (let i = 1; i <= n; i++) g.quadraticCurveTo(...Q[i % n], ...mid(i)); g.closePath();
+}
+function curb(g, path, seed, box) { // клумба: бетон, деревянный бортик-скамья, снег внутри
+  g.save(); g.translate(0, 9); path(); g.fillStyle = 'rgba(40,60,80,.25)'; g.fill(); g.translate(0, -4); g.fillStyle = '#b9bdc0'; g.fill(); g.restore();
+  path(); g.fillStyle = '#e0913c'; g.fill();
+  g.save(); path(); g.clip(); g.strokeStyle = 'rgba(120,65,15,.45)'; g.lineWidth = 1; g.beginPath(); for (let y = box[1]; y < box[3]; y += 6) { g.moveTo(box[0], y); g.lineTo(box[2], y); } g.stroke();
+  g.fillStyle = '#f8fbfe'; g.strokeStyle = '#e0913c'; g.restore();
+}
+function drift(g, d, seed) {
+  const rs = mulberry32(seed), c = Math.cos(d.rot), s = Math.sin(d.rot), M = [];
+  g.save(); g.translate(d.x * T, d.y * T); g.rotate(d.rot); g.fillStyle = 'rgba(120,160,195,.35)'; ell(g, 3, 6, d.a * T + 4, d.b * T + 5); g.fill(); g.fillStyle = '#cfe2f1'; ell(g, 0, 0, d.a * T, d.b * T); g.fill(); g.restore();
+  for (let i = 0; i < d.a * d.b * 13; i++) { const a = rs() * Math.PI * 2, k = Math.sqrt(rs()) * .95, u = Math.cos(a) * d.a * k, v = Math.sin(a) * d.b * k; M.push([(d.x + u * c - v * s) * T, (d.y + u * s + v * c) * T, 10 + rs() * 12]); }
+  M.sort((a, b) => a[1] - b[1]).forEach(([x, y, k]) => { g.fillStyle = '#b5d0e6'; ell(g, x, y + 3.5, k, k * .55); g.fill(); g.fillStyle = '#ffffff'; ell(g, x, y, k, k * .55); g.fill(); });
 }
 function renderStreet(g) {
   g.fillStyle = '#e6eef5'; g.fillRect(0, 0, W, H);
   const rs = mulberry32(11), at = (c, r) => UNDER[c + ',' + r] || tileAt(c, r);
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const f = at(c, r), x = c * T, y = r * T;
-    if (f === '.' || f === 'g' || f === 'F') { // плитка, припорошённая снегом
-      g.fillStyle = '#c3cbd4'; g.fillRect(x, y, T, T);
-      for (let j = 0; j < 4; j++) for (let i = -1; i < 2; i++) { const bx = x + i * 16 + (j % 2) * 8, x0 = Math.max(x, bx + .5), x1 = Math.min(x + T, bx + 15.5); if (x1 <= x0) continue; g.fillStyle = ['#cdd4dc', '#d5dbe2', '#c8d0d9'][Math.floor(rs() * 3)]; g.fillRect(x0, y + j * 8 + .5, x1 - x0, 7); }
-      if (rs() < .55) { g.fillStyle = 'rgba(255,255,255,.55)'; ell(g, x + rs() * T, y + rs() * T, 7 + rs() * 9, 3 + rs() * 3); g.fill(); }
-    } else if (f === 'a' || f === 'n' || f === 'P') { g.fillStyle = '#f2f7fb'; g.fillRect(x, y, T, T); g.fillStyle = 'rgba(160,190,215,.4)'; for (let i = 0; i < 3; i++) { ell(g, x + rs() * T, y + rs() * T, 2.4, 1.4); g.fill(); } }
+    if (f === 'a' || f === 'n') { g.fillStyle = '#f2f7fb'; g.fillRect(x, y, T, T); g.fillStyle = 'rgba(160,190,215,.4)'; for (let i = 0; i < 3; i++) { ell(g, x + rs() * T, y + rs() * T, 2.4, 1.4); g.fill(); } continue; }
+    g.fillStyle = '#c3cbd4'; g.fillRect(x, y, T, T); // плитка, припорошённая снегом
+    for (let j = 0; j < 4; j++) for (let i = -1; i < 2; i++) { const bx = x + i * 16 + (j % 2) * 8, x0 = Math.max(x, bx + .5), x1 = Math.min(x + T, bx + 15.5); if (x1 <= x0) continue; g.fillStyle = ['#cdd4dc', '#d5dbe2', '#c8d0d9'][Math.floor(rs() * 3)]; g.fillRect(x0, y + j * 8 + .5, x1 - x0, 7); }
+    if (rs() < .5) { g.fillStyle = 'rgba(255,255,255,.55)'; ell(g, x + rs() * T, y + rs() * T, 7 + rs() * 9, 3 + rs() * 3); g.fill(); }
   }
-  // мягкий край снега на дорожках
-  g.fillStyle = '#f2f7fb';
-  for (let r = 8; r < 45; r++) for (let c = 1; c < 27; c++) { if (!'an'.includes(at(c, r))) continue; const x = c * T, y = r * T; if (at(c - 1, r) === '.') { ell(g, x, y + 10, 4, 9); g.fill(); ell(g, x, y + 25, 3, 7); g.fill(); } if (at(c + 1, r) === '.') { ell(g, x + T, y + 9, 3, 8); g.fill(); ell(g, x + T, y + 24, 4, 8); g.fill(); } if (at(c, r - 1) === '.') { ell(g, x + 10, y, 9, 3); g.fill(); ell(g, x + 25, y, 7, 4); g.fill(); } if (at(c, r + 1) === '.') { ell(g, x + 8, y + T, 8, 4); g.fill(); ell(g, x + 24, y + T, 9, 3); g.fill(); } }
-  // сугробы
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (at(c, r) === 'n') { const x = c * T, y = r * T; g.fillStyle = '#c9dff0'; ell(g, x + 16, y + 18, 20, 15); g.fill(); }
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (at(c, r) === 'n') { const x = c * T, y = r * T; [[8, 10], [23, 23]].forEach(([a, b]) => { const ex = x + a + rs() * 8 - 4, ey = y + b + rs() * 8 - 4, k = 10 + rs() * 7; g.fillStyle = '#b5d0e6'; ell(g, ex, ey + 3, k, k * .55); g.fill(); g.fillStyle = '#ffffff'; ell(g, ex, ey, k, k * .55); g.fill(); }); }
+  g.fillStyle = '#f2f7fb'; // мягкий край снега на дорожках
+  const soft = ch => 'an'.includes(ch);
+  for (let r = 6; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) { if (!soft(at(c, r))) continue; const x = c * T, y = r * T; [[c - 1, r, x, 0], [c + 1, r, x + T, 0], [c, r - 1, 0, y], [c, r + 1, 0, y + T]].forEach(([a, b, ex, ey]) => { if (at(a, b) !== '.') return; for (let k = 0; k < 3; k++) { const o = 5 + k * 11, q = 5 + rs() * 6; if (ex) ell(g, ex, y + o, q, 7); else ell(g, x + o, ey, 7, q); g.fill(); } }); }
+  S_DRIFTS.forEach((d, i) => drift(g, d, 5 + i));
   // забор и ворота
-  g.fillStyle = '#4b5a68'; for (let r = 10; r < 45; r++) [10, 26 * T + 32 + 18].forEach(x => { g.fillRect(x, r * T, 4, T); g.fillStyle = '#fff'; ell(g, x + 2, r * T + 4, 5, 3); g.fill(); g.fillStyle = '#4b5a68'; });
-  for (let c = 0; c < COLS; c++) if (grid[45][c] === 'F') { g.fillStyle = '#4b5a68'; g.fillRect(c * T, 45 * T + 8, T, 3); g.fillRect(c * T, 45 * T + 20, T, 3); for (let k = 3; k < T; k += 8) g.fillRect(c * T + k, 45 * T + 3, 3, 25); g.fillStyle = '#fff'; rr(g, c * T, 45 * T + 1, T, 4.5, 2); g.fill(); }
-  g.fillStyle = '#e9a62a'; g.fillRect(12 * T - 4, 45 * T - 4, 8, 34); g.fillRect(16 * T - 4, 45 * T - 4, 8, 34);
-  // корпуса
-  building(g, 0, 0, 9, 10, 3, true); building(g, 19, 0, 9, 10, 8, false); glassEntrance(g);
-  building(g, 3, 18, 8, 8, 21, true); building(g, 17, 26, 8, 8, 34, true);
-  // снег у стен
-  g.fillStyle = '#fff'; [[0, 9, 10], [19, 28, 10], [3, 11, 26], [17, 25, 34]].forEach(([a, b, r]) => { for (let x = a * T + 10; x < b * T; x += 20) { ell(g, x, r * T, 13, 3.5 + rs() * 2); g.fill(); } });
-  // будка охраны
-  { const x = 18 * T, y = 42 * T; g.fillStyle = 'rgba(40,60,80,.25)'; g.fillRect(x + 2, y + 58, 62, 8); g.fillStyle = '#f3eee2'; g.fillRect(x + 3, y + 8, 58, 54); g.strokeStyle = '#8d949b'; g.lineWidth = 1.5; g.strokeRect(x + 3, y + 8, 58, 54); g.fillStyle = '#8fc3dc'; g.fillRect(x + 9, y + 28, 26, 17); g.strokeStyle = '#e0a02c'; g.lineWidth = 2.5; g.strokeRect(x + 9, y + 28, 26, 17); g.fillStyle = '#2f5fa8'; g.fillRect(x + 41, y + 28, 15, 34); g.fillStyle = '#fff'; rr(g, x - 2, y, 68, 13, 6); g.fill(); g.strokeStyle = '#c3d0dc'; g.lineWidth = 1; g.stroke(); label(g, tr('ОХРАНА', 'SECURITY'), x + 32, y + 20, 9, '#fff', '#2f5fa8'); }
-  // клумбы
-  planter(g, 3, 12, 5, 2); planter(g, 20, 12, 5, 2); planter(g, 13, 15, 2, 4); planter(g, 13, 26, 2, 4); planter(g, 9, 38, 2, 3);
-  // укрытия под навесами
+  const post = '#4b5a68', last = ROWS - 1; [[10, 16], [W - 14, 20]].forEach(([x, r0]) => { for (let r = r0; r < last; r++) { g.fillStyle = post; g.fillRect(x, r * T, 4, T); g.fillStyle = '#fff'; ell(g, x + 2, r * T + 4, 5, 3); g.fill(); } });
+  for (let c = 0; c < COLS; c++) if (grid[last][c] === 'F') { const y = last * T; g.fillStyle = post; g.fillRect(c * T, y + 8, T, 3); g.fillRect(c * T, y + 20, T, 3); for (let k = 3; k < T; k += 8) g.fillRect(c * T + k, y + 3, 3, 25); g.fillStyle = '#fff'; rr(g, c * T, y + 1, T, 4.5, 2); g.fill(); }
+  g.fillStyle = '#e9a62a'; g.fillRect(20 * T - 4, last * T - 4, 8, 34); g.fillRect(24 * T - 4, last * T - 4, 8, 34);
+  // школа буквой «П»
+  glassEntrance(g); wing(g, WING_L, 1, 3); wing(g, WING_R, -1, 8);
+  g.fillStyle = '#fff'; [[0, 12.3, 16], [29.7, 44, 20]].forEach(([a, b, r]) => { for (let x = a * T + 10; x < b * T - 4; x += 20) { ell(g, x, r * T, 13, 3.5 + rs() * 2); g.fill(); } });
+  // клумба между крыльями и деревянный круг у ёлки
+  const ring = (path, inner, box) => { curb(g, path, 1, box); inner(); g.fillStyle = '#a9672a'; g.fill(); g.save(); g.clip(); g.translate(0, 3); inner(); g.fillStyle = '#f8fbfe'; g.fill(); g.restore(); };
+  ring(() => smooth(g, S_BED), () => { g.save(); g.translate(19.65 * T, 14.7 * T); g.scale(.68, .9); g.translate(-19.65 * T, -14.7 * T); smooth(g, S_BED); g.restore(); }, [17 * T, 8 * T, 22 * T, 22 * T]);
+  const tx = S_TREE.x * T, ty = S_TREE.y * T; ring(() => circ(g, tx, ty, 1.72 * T), () => circ(g, tx, ty, 1.3 * T), [tx - 60, ty - 60, tx + 60, ty + 60]);
+  g.fillStyle = 'rgba(165,195,220,.5)'; for (let i = 0; i < 16; i++) { ell(g, (18.7 + rs() * 1.7) * T, (11.5 + rs() * 7) * T, 4 + rs() * 4, 1.6); g.fill(); }
+  // пергола: деревянный настил под навесом
   QUIET.forEach(q => {
-    g.fillStyle = 'rgba(120,205,120,.28)'; rr(g, q.x + 3, q.y + 3, q.pw - 6, q.ph - 6, 9); g.fill();
-    g.setLineDash([6, 4]); g.strokeStyle = '#43a047'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#2e7d32'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 10px ${FONT}`; g.fillText(tr('УКРЫТИЕ', 'HIDEOUT'), q.x + q.pw / 2, q.y + q.ph / 2);
+    g.fillStyle = 'rgba(40,60,80,.2)'; g.fillRect(q.x + 2, q.y + 4, q.pw - 2, q.ph);
+    for (let y = q.y - 6, i = 0; y < q.y + q.ph - 1; y += 8, i++) { g.fillStyle = ['#d8a05c', '#cf9650', '#dda866'][i % 3]; g.fillRect(q.x + 2, y, q.pw - 4, 7.2); }
+    g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 14; i++) { ell(g, q.x + 12 + rs() * (q.pw - 24), q.y + q.ph - rs() * 14, 9, 3); g.fill(); }
+    g.fillStyle = 'rgba(120,205,120,.3)'; rr(g, q.x + 5, q.y + 4, q.pw - 10, q.ph - 10, 9); g.fill();
+    g.setLineDash([6, 4]); g.strokeStyle = '#2e8b3a'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+    label(g, tr('УКРЫТИЕ', 'HIDEOUT'), q.x + q.pw / 2, q.y + q.ph / 2, 13, '#d9ffd0', '#1f6a2a');
   });
-  plaque(g, 'HIGH TECH ACADEMY', 14 * T, 6 * T - 5, 10);
-  plaque(g, tr('ВОРОТА', 'GATE'), 14 * T, 45.6 * T, 11);
-  g.save(); g.translate(14 * T, 44.3 * T); g.fillStyle = 'rgba(63,174,73,.6)'; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, -4); g.lineTo(4, -4); g.lineTo(4, 10); g.lineTo(-4, 10); g.lineTo(-4, -4); g.lineTo(-11, -4); g.closePath(); g.fill(); g.restore();
-  label(g, tr('СТАРТ', 'START'), 14 * T, 42.6 * T, 10, '#e8ffe0', '#1f6a2a');
+  plaque(g, 'HIGH TECH ACADEMY', 21 * T, 4 * T - 6, 11);
+  plaque(g, tr('ВОРОТА', 'GATE'), 22 * T, (last + .6) * T, 11);
+  label(g, tr('ПЕРГОЛА', 'PERGOLA'), 6.5 * T, 24.6 * T, 12, '#ffffff', '#7a4a1a');
+  g.save(); g.translate(22 * T, 34.2 * T); g.fillStyle = 'rgba(63,174,73,.6)'; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, -4); g.lineTo(4, -4); g.lineTo(4, 10); g.lineTo(-4, 10); g.lineTo(-4, -4); g.lineTo(-11, -4); g.closePath(); g.fill(); g.restore();
+  label(g, tr('СТАРТ', 'START'), 24 * T, 34.2 * T, 10, '#e8ffe0', '#1f6a2a');
 }
 
 const MS = 2; // масштаб пред-рендера для чёткости
@@ -1576,6 +1571,14 @@ function boxFree(x, y, r) {
          !solidP(x, y - r) && !solidP(x, y + r) && !solidP(x - r, y) && !solidP(x + r, y) && !solidP(x, y);
 }
 function moveP(p, dx, dy) {
+  // на улице стены скошенные: ищем ближайшее свободное направление и скользим вдоль них
+  if (isStreet() && (dx || dy)) {
+    if (boxFree(p.x + dx, p.y + dy, p.r)) { p.x += dx; p.y += dy; return; }
+    for (let a = 0.1; a < 1.45; a += 0.1) for (const sg of [a, -a]) {
+      const k = Math.cos(a), c = Math.cos(sg) * k, s = Math.sin(sg) * k, nx = dx * c - dy * s, ny = dx * s + dy * c;
+      if (boxFree(p.x + nx, p.y + ny, p.r)) { p.x += nx; p.y += ny; return; }
+    }
+  }
   // по X, с «подруливанием» на углах дверей
   if (dx) {
     if (boxFree(p.x + dx, p.y, p.r)) p.x += dx;
@@ -1634,7 +1637,7 @@ function updatePlayer(dt) {
   else { const sp = 172 * (p.boost > 0 ? 1.5 : 1); vx = inp.x * sp; vy = inp.y * sp; }
   // в бассейне плывём в 2 раза медленнее
   p.swim = tileAt(Math.floor(p.x / T), Math.floor(p.y / T)) === 'w';
-  p.wade = tileAt(Math.floor(p.x / T), Math.floor(p.y / T)) === 'n'; // глубокий сугроб
+  p.wade = isStreet() && inDrift(p.x / T, p.y / T); // глубокий сугроб
   if (p.swim || p.wade) { vx *= 0.5; vy *= 0.5; }
   p.moving = mag > 0.12 || p.dash > 0;
   if (mag > 0.12) { p.dirx = inp.x / mag; p.diry = inp.y / mag; if (Math.abs(inp.x) > 0.15) p.face = Math.sign(inp.x); }
@@ -1935,7 +1938,7 @@ function render() {
   // персонажи — сортировка по Y для правильного перекрытия
   const ents = G.teachers.map(tt => ({ y: tt.y, f: () => drawTeacher(tt, t) }));
   ents.push({ y: p.y, f: () => drawPlayer(t) });
-  DECOR.forEach(d => { const dy = (d.r + 1) * T - 5; if (vis((d.c + .5) * T, dy - 30, 90)) ents.push({ y: dy - 8, f: () => drawDecor(ctx, d, t) }); });
+  DECOR.forEach(d => { const dy = (d.r + 1) * T - 5; if (vis((d.c + (d.w || 1) / 2) * T, dy - 30, d.w || d.s > 2 ? 190 : 90)) ents.push({ y: dy - 8, f: () => drawDecor(ctx, d, t) }); });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.f());
   // частицы и всплывающие надписи
   G.particles.forEach(q => { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.color; circ(ctx, q.x, q.y, q.size); ctx.fill(); });
@@ -2243,7 +2246,7 @@ function drawBrief() {
   g.drawImage(mapCv, ox, oy, W * k, H * k);
   g.setTransform(k, 0, 0, k, ox, oy);
   ITEM_DEFS.forEach(d => { const p = tc(d.c, d.r); g.fillStyle = 'rgba(127,224,255,.6)'; circ(g, p.x, p.y, 22); g.fill(); drawItem(g, d.key, p.x, p.y, 1.4); });
-  DECOR.forEach(d => drawDecor(g, d, 0));
+  [...DECOR].sort((a, b) => a.r - b.r).forEach(d => drawDecor(g, d, 0));
   HW_DEFS.forEach(d => { g.fillStyle = 'rgba(255,140,26,.85)'; rr(g, d.c * T + 3, d.r * T + 4, d.w * T - 6, d.h * T - 8, 4); g.fill(); });
   TEACHER_DEFS.forEach(d => { const p = tc(...d.start); g.save(); g.translate(p.x, p.y + 10); g.scale(1.3, 1.3); drawPerson(g, lookOf(d.id), { face: 1 }); g.restore(); label(g, d.name, p.x, p.y + 22, 13, '#fff', d.color); });
   g.save(); g.translate(START.x, START.y + 10); g.scale(1.3, 1.3); drawPerson(g, lookOf(heroKey), { face: 1, happy: true }); g.restore();
@@ -2351,7 +2354,6 @@ function loop(now) {
 
 // --- Старт ---
 function init() {
-  if (MAP_STR.some(r => r.length !== COLS)) console.warn(tr('Карта: строки разной длины', 'Map: rows have different lengths'));
   fillIcons(); syncSoundBtn();
   $('spiral').innerHTML = '<i></i>'.repeat(9);
   collectTexts(); applyLang(); ensureLevel();
